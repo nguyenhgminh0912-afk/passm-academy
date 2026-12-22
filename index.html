@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PassM Academy | Luyện thi CFA Level I và ACCA AA</title>
+<meta name="description" content="PassM Academy: học bài, luyện câu hỏi và thi thử CFA Level I, ACCA AA (F8) bằng tiếng Việt.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F2537'/%3E%3Cpath d='M7 24V9l9 9 9-9v15' fill='none' stroke='%23D99B26' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+  // Áp dụng giao diện sáng/tối trước khi vẽ trang để không bị nháy màu
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('passm_theme'); } catch (e) {}
+    var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.classList.toggle('dark', dark);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  if (window.tailwind) {
+    const v = name => `rgb(var(--${name}) / <alpha-value>)`;
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'] },
+          colors: {
+            page: v('page'), card: v('card'), line: v('line'), ink: v('ink'), muted: v('muted'),
+            navy: '#0F2537', gold: '#D99B26', goldlight: '#F2C96B',
+            goldink: v('goldink'), tint: v('tint'), good: v('good'), bad: v('bad')
+          }
+        }
+      }
+    };
+  }
+</script>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root {
+    --page: 250 248 245; --card: 255 255 255; --line: 232 227 220;
+    --ink: 15 37 55; --muted: 88 101 113;
+    --goldink: 134 88 10; --tint: 251 242 222;
+    --good: 21 112 74; --bad: 178 52 42;
+    --primary: 15 37 55; --on-primary: 255 255 255;
+    color-scheme: light;
+  }
+  .dark {
+    --page: 10 24 37; --card: 17 37 54; --line: 41 63 82;
+    --ink: 243 238 230; --muted: 164 178 191;
+    --goldink: 242 201 107; --tint: 48 49 45;
+    --good: 104 205 154; --bad: 245 143 131;
+    --primary: 217 155 38; --on-primary: 15 37 55;
+    color-scheme: dark;
+  }
+  html { scroll-behavior: smooth; scrollbar-gutter: stable; }
+  html:has(dialog[open]) { overflow: hidden; }
+  body { font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: rgb(var(--page)); color: rgb(var(--ink)); line-height: 1.6; margin: 0; }
+  h1, h2, h3 { text-wrap: balance; }
+  ::selection { background: #F2C96B; color: #0F2537; }
+  :focus-visible { outline: 3px solid #D99B26; outline-offset: 2px; }
+  [id^="sec-"] { scroll-margin-top: 84px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .55rem 1.15rem; border-radius: 10px; font-weight: 600; font-size: .94rem; border: 1px solid transparent; cursor: pointer; transition: background-color .15s, border-color .15s, opacity .15s; text-align: center; }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary { background-color: rgb(var(--primary)); color: rgb(var(--on-primary)); }
+  .btn-primary:hover:not(:disabled) { opacity: .88; }
+  .btn-gold { background-color: #D99B26; color: #0F2537; }
+  .btn-gold:hover:not(:disabled) { background-color: #F2C96B; }
+  .btn-line { background-color: rgb(var(--card)); border-color: rgb(var(--line)); color: rgb(var(--ink)); }
+  .btn-line:hover:not(:disabled) { border-color: rgb(var(--muted)); }
+  .btn-danger { background-color: rgb(var(--card)); border-color: rgb(var(--bad) / .5); color: rgb(var(--bad)); }
+  .btn-danger:hover:not(:disabled) { background-color: rgb(var(--bad) / .1); }
+  .btn-sm { min-height: 38px; padding: .3rem .8rem; font-size: .85rem; border-radius: 8px; }
+  .btn-sm svg { width: 16px; height: 16px; }
+  .btn-icon { width: 42px; height: 42px; min-height: 0; padding: 0; flex: none; }
+
+  .card { position: relative; background-color: rgb(var(--card)); border: 1px solid rgb(var(--line)); border-radius: 14px; }
+  .field { width: 100%; min-height: 44px; padding: .55rem .8rem; border-radius: 10px; border: 1px solid rgb(var(--line)); background-color: rgb(var(--card)); color: rgb(var(--ink)); font: inherit; font-size: .94rem; }
+  select.field { cursor: pointer; appearance: none; padding-right: 2.4rem; background-repeat: no-repeat; background-position: right .85rem center; background-size: 16px; text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23848f99' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+  .field::placeholder { color: rgb(var(--muted)); opacity: .85; }
+  .label { display: block; font-size: .86rem; font-weight: 600; margin-bottom: .35rem; }
+  .tag { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; font-weight: 700; padding: .15rem .55rem; border-radius: 6px; white-space: nowrap; }
+  .tag svg { width: 12px; height: 12px; }
+  .bar { height: 8px; border-radius: 99px; background: rgb(var(--line)); overflow: hidden; }
+  .bar > span { display: block; height: 100%; border-radius: 99px; background: #D99B26; }
+
+  .opt { display: flex; align-items: flex-start; gap: .8rem; width: 100%; text-align: left; padding: .8rem .95rem; border-radius: 10px; border: 1.5px solid rgb(var(--line)); background-color: rgb(var(--card)); transition: border-color .15s, background-color .15s; }
+  button.opt:not(:disabled):hover { border-color: #D99B26; }
+  .opt .key { flex: none; width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; font-weight: 700; font-size: .85rem; background: rgb(var(--page)); border: 1px solid rgb(var(--line)); }
+  .opt.sel { border-color: #D99B26; background-color: rgb(var(--tint)); }
+  .opt.sel .key { background: #D99B26; border-color: #D99B26; color: #0F2537; }
+  .opt.ok { border-color: rgb(var(--good)); background-color: rgb(var(--good) / .1); }
+  .opt.ok .key { background: rgb(var(--good)); border-color: rgb(var(--good)); color: rgb(var(--card)); }
+  .opt.no { border-color: rgb(var(--bad)); background-color: rgb(var(--bad) / .1); }
+  .opt.no .key { background: rgb(var(--bad)); border-color: rgb(var(--bad)); color: rgb(var(--card)); }
+
+  .nav-item { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 44px; padding: .5rem .8rem; border-radius: 10px; font-weight: 500; font-size: .94rem; color: rgb(var(--muted)); text-align: left; }
+  .nav-item svg { width: 19px; height: 19px; flex: none; }
+  .nav-item:hover { background-color: rgb(var(--page)); color: rgb(var(--ink)); }
+  .nav-item.on { background-color: rgb(var(--tint)); color: rgb(var(--ink)); font-weight: 600; }
+  .nav-item.on svg { color: rgb(var(--goldink)); }
+
+  .qnum { position: relative; width: 100%; aspect-ratio: 1; min-height: 40px; max-height: 48px; border-radius: 8px; border: 1px solid rgb(var(--line)); font-weight: 600; font-size: .88rem; font-variant-numeric: tabular-nums; }
+  .qnum.done { background-color: rgb(var(--primary)); border-color: rgb(var(--primary)); color: rgb(var(--on-primary)); }
+  .qnum.cur { outline: 2.5px solid #D99B26; outline-offset: 2px; }
+  .qnum.flag::after { content: ''; position: absolute; top: -4px; right: -4px; width: 13px; height: 13px; border-radius: 50%; background: rgb(var(--bad)); border: 2px solid rgb(var(--card)); }
+
+  /* Sổ tay trang chủ */
+  .notebook { position: relative; background-color: rgb(var(--card)); border: 1px solid rgb(var(--line)); border-radius: 6px 16px 16px 6px; transform: rotate(2.2deg); box-shadow: 0 24px 48px -24px rgb(15 37 55 / .35);
+    background-image: linear-gradient(90deg, transparent 57px, rgb(217 155 38 / .55) 57px, rgb(217 155 38 / .55) 58.5px, transparent 58.5px), repeating-linear-gradient(transparent 0 31px, rgb(var(--line) / .8) 31px 32px); }
+  .notebook::before { content: ''; position: absolute; left: 20px; top: 26px; bottom: 26px; width: 16px; background: radial-gradient(circle, rgb(var(--page)) 6px, rgb(var(--line)) 6.5px 7.5px, transparent 8px) center top / 16px 48px repeat-y; }
+  .sheet-back { position: absolute; inset: 0; background: #D99B26; border-radius: 6px 16px 16px 6px; transform: rotate(-3deg); }
+  .hl { background: linear-gradient(transparent 12%, rgb(242 201 107 / .65) 12% 88%, transparent 88%); padding: 0 .25em; }
+  .dark .hl { background: linear-gradient(transparent 12%, rgb(217 155 38 / .4) 12% 88%, transparent 88%); }
+
+  /* FAQ đóng mở mượt */
+  .faq-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .28s ease, visibility .28s; }
+  .faq-body > div { overflow: hidden; }
+  .faq.open .faq-body { grid-template-rows: 1fr; visibility: visible; }
+  .faq .chev { transition: transform .28s ease; }
+  .faq.open .chev { transform: rotate(180deg); }
+
+  dialog { margin: auto; padding: 0; border: 1px solid rgb(var(--line)); border-radius: 16px; background: rgb(var(--card)); color: rgb(var(--ink)); width: calc(100% - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; }
+  dialog::backdrop { background: rgb(6 16 26 / .6); }
+  #toast { position: fixed; width: max-content; inset: auto auto 24px 50%; transform: translateX(-50%); margin: 0; border: 0; padding: .75rem 1.15rem; border-radius: 10px; background: #0F2537; color: #fff; font-weight: 500; font-size: .92rem; box-shadow: 0 12px 32px rgb(0 0 0 / .3), 0 0 0 1px rgb(255 255 255 / .14); max-width: calc(100vw - 2rem); }
+  #toast:not(.show) { display: none; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="modal" aria-labelledby="modal-title"></dialog>
+<div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<noscript>Ứng dụng cần JavaScript để hoạt động. Vui lòng bật JavaScript trong trình duyệt.</noscript>
+
+<script>
+'use strict';
+
+/* ============================================================
+ * 1. CẤU HÌNH & DỮ LIỆU MẪU
+ * ============================================================ */
+
+// Đặt thành false để ẩn khối "Tài khoản dùng thử" ở màn hình đăng nhập.
+const SHOW_DEMO_ACCOUNTS = false;
+
+const DB_KEY = 'passm_db_v1';
+const SESSION_KEY = 'passm_session';
+const THEME_KEY = 'passm_theme';
+
+const COURSES = {
+  cfa: {
+    name: 'CFA Level I',
+    subjects: {
+      ethics: 'Đạo đức nghề nghiệp', quant: 'Phương pháp định lượng', econ: 'Kinh tế học',
+      fsa: 'Phân tích báo cáo tài chính', corp: 'Tài chính doanh nghiệp', equity: 'Đầu tư cổ phiếu',
+      fixed: 'Thu nhập cố định', deriv: 'Phái sinh', alt: 'Đầu tư thay thế', pm: 'Quản lý danh mục'
+    }
+  },
+  acca: {
+    name: 'ACCA AA (F8)',
+    subjects: {
+      framework: 'Khuôn khổ kiểm toán', risk: 'Lập kế hoạch và rủi ro', control: 'Kiểm soát nội bộ',
+      evidence: 'Bằng chứng kiểm toán', report: 'Soát xét và báo cáo'
+    }
+  }
+};
+const DIFFS = { easy: 'Dễ', medium: 'Trung bình', hard: 'Khó' };
+const PLANS = { pro3: { name: 'Pro 3 tháng', months: 3 }, pro12: { name: 'Pro 1 năm', months: 12 } };
+const EXAM_SIZES = { 15: 10, 30: 20, 60: 40 }; // số câu tối đa theo thời lượng (phút)
+
+const SEED_QUESTIONS = [
+  { id: 'cfa-01', course: 'cfa', subject: 'quant', difficulty: 'easy',
+    question: 'Một ngân hàng niêm yết lãi suất danh nghĩa 12%/năm, ghép lãi hằng tháng. Lãi suất hiệu dụng năm (EAR) gần nhất với:',
+    options: ['12,00%', '12,36%', '12,68%'], answer: 2,
+    explanation: 'EAR = (1 + 0,12/12)^12 − 1 = 1,01^12 − 1 ≈ 12,68%.\n12,36% là kết quả khi ghép lãi nửa năm (1,06² − 1). 12,00% là lãi suất danh nghĩa, chưa tính tác động của ghép lãi trong năm.' },
+  { id: 'cfa-02', course: 'cfa', subject: 'quant', difficulty: 'easy',
+    question: 'Một cổ phiếu ưu đãi trả cổ tức cố định 6 USD mỗi năm, vô thời hạn, kỳ đầu tiên sau đúng một năm. Với tỷ suất yêu cầu 8%, giá trị hiện tại của cổ phiếu là:',
+    options: ['48,00 USD', '75,00 USD', '81,00 USD'], answer: 1,
+    explanation: 'Dòng tiền đều vô hạn: PV = PMT / r = 6 / 0,08 = 75 USD.\nCông thức cho giá trị tại thời điểm một kỳ trước khoản thanh toán đầu tiên. 81 USD là giá trị nếu khoản đầu tiên được trả ngay hôm nay (75 + 6).' },
+  { id: 'cfa-03', course: 'cfa', subject: 'ethics', difficulty: 'medium',
+    question: 'Trong thang máy, một chuyên viên phân tích tình cờ nghe giám đốc tài chính của công ty niêm yết nói lợi nhuận quý sẽ thấp hơn nhiều so với dự báo. Thông tin chưa được công bố. Theo Chuẩn mực II(A), chuyên viên nên:',
+    options: ['Bán cổ phiếu của khách hàng để bảo vệ lợi ích của họ', 'Không giao dịch và không khiến người khác giao dịch dựa trên thông tin này', 'Cập nhật ngay báo cáo khuyến nghị vì thông tin có được một cách tình cờ'], answer: 1,
+    explanation: 'Thông tin vừa trọng yếu vừa chưa công bố nên không được dùng để giao dịch hoặc khiến người khác giao dịch, kể cả khi có được một cách tình cờ.\nNghĩa vụ với khách hàng không đứng trên tính liêm chính của thị trường vốn.' },
+  { id: 'cfa-04', course: 'cfa', subject: 'ethics', difficulty: 'easy',
+    question: 'Công ty mà bạn đang viết báo cáo phân tích mời bạn cùng gia đình nghỉ dưỡng năm sao, chi trả toàn bộ. Hành động phù hợp nhất với Chuẩn mực I(B) Độc lập và khách quan là:',
+    options: ['Từ chối lời mời', 'Nhận lời và công bố trong báo cáo', 'Nhận lời nếu khuyến nghị đã được viết xong'], answer: 0,
+    explanation: 'Lợi ích có giá trị lớn từ công ty được phân tích có thể làm tổn hại tính độc lập, nên cách phù hợp nhất là từ chối.\nCông bố không tự động khắc phục được ảnh hưởng này, và một khuyến nghị đã viết xong vẫn có thể phải cập nhật về sau.' },
+  { id: 'cfa-05', course: 'cfa', subject: 'fixed', difficulty: 'hard',
+    question: 'Trái phiếu có duration điều chỉnh 7,2 và độ lồi (convexity) 80. Nếu lợi suất tăng 50 điểm cơ bản, giá trái phiếu thay đổi xấp xỉ:',
+    options: ['−3,70%', '−3,60%', '−3,50%'], answer: 2,
+    explanation: '%ΔP ≈ −ModDur × Δy + ½ × Convexity × (Δy)²\n= −7,2 × 0,005 + 0,5 × 80 × 0,005²\n= −3,60% + 0,10% = −3,50%.\nVới trái phiếu có độ lồi dương, phần điều chỉnh độ lồi luôn cộng thêm, dù lợi suất tăng hay giảm.' },
+  { id: 'cfa-06', course: 'cfa', subject: 'fsa', difficulty: 'medium',
+    question: 'Công ty có biên lợi nhuận ròng 5%, vòng quay tổng tài sản 1,6 lần và đòn bẩy tài chính (tài sản / vốn chủ) 2,5 lần. ROE của công ty là:',
+    options: ['8,0%', '12,5%', '20,0%'], answer: 2,
+    explanation: 'DuPont ba nhân tố: ROE = 5% × 1,6 × 2,5 = 20,0%.\n8,0% mới chỉ là ROA (5% × 1,6). 12,5% là biên lợi nhuận nhân đòn bẩy, bỏ sót vòng quay tài sản.' },
+  { id: 'cfa-07', course: 'cfa', subject: 'fsa', difficulty: 'medium',
+    question: 'Trong giai đoạn giá mua hàng tăng liên tục và lượng hàng tồn kho ổn định, so với LIFO, doanh nghiệp dùng FIFO sẽ báo cáo:',
+    options: ['Giá vốn thấp hơn và hàng tồn kho cuối kỳ cao hơn', 'Giá vốn cao hơn và hàng tồn kho cuối kỳ thấp hơn', 'Giá vốn thấp hơn và hàng tồn kho cuối kỳ thấp hơn'], answer: 0,
+    explanation: 'FIFO đưa các lô mua sớm (giá thấp) vào giá vốn, nên giá vốn thấp hơn và lợi nhuận gộp cao hơn. Các lô mua gần đây (giá cao) còn nằm lại trong tồn kho cuối kỳ.\nLưu ý: LIFO được phép theo US GAAP nhưng bị cấm theo IFRS.' },
+  { id: 'cfa-08', course: 'cfa', subject: 'econ', difficulty: 'easy',
+    question: 'Độ co giãn của cầu theo giá đối với một sản phẩm là −1,5. Nếu doanh nghiệp tăng giá, tổng doanh thu sẽ:',
+    options: ['Tăng', 'Giảm', 'Không đổi'], answer: 1,
+    explanation: 'Trị tuyệt đối của độ co giãn lớn hơn 1 nên cầu co giãn: phần trăm giảm của lượng bán lớn hơn phần trăm tăng của giá. Tổng doanh thu vì thế giảm.\nDoanh thu chỉ tăng theo giá khi cầu kém co giãn.' },
+  { id: 'cfa-09', course: 'cfa', subject: 'equity', difficulty: 'medium',
+    question: 'Cổ phiếu vừa trả cổ tức 2,00 USD. Cổ tức dự kiến tăng đều 5%/năm mãi mãi và tỷ suất yêu cầu là 10%. Giá trị nội tại theo mô hình Gordon là:',
+    options: ['40,00 USD', '42,00 USD', '44,10 USD'], answer: 1,
+    explanation: 'V0 = D1 / (r − g) = 2,00 × 1,05 / (0,10 − 0,05) = 2,10 / 0,05 = 42,00 USD.\n40,00 USD là lỗi thường gặp khi dùng D0 thay cho D1. "Vừa trả" nghĩa là 2,00 USD là D0.' },
+  { id: 'cfa-10', course: 'cfa', subject: 'pm', difficulty: 'easy',
+    question: 'Lãi suất phi rủi ro là 3%, lợi suất kỳ vọng của thị trường là 9% và cổ phiếu có beta 1,2. Theo CAPM, lợi suất kỳ vọng của cổ phiếu là:',
+    options: ['10,2%', '10,8%', '13,8%'], answer: 0,
+    explanation: 'E(R) = Rf + β × [E(Rm) − Rf] = 3% + 1,2 × (9% − 3%) = 10,2%.\n13,8% là lỗi nhân beta với toàn bộ lợi suất thị trường thay vì phần bù rủi ro thị trường.' },
+
+  { id: 'aa-01', course: 'acca', subject: 'framework', difficulty: 'easy',
+    question: 'Một cuộc kiểm toán báo cáo tài chính theo ISA cung cấp mức độ đảm bảo nào?',
+    options: ['Đảm bảo tuyệt đối', 'Đảm bảo hợp lý', 'Đảm bảo có giới hạn', 'Không đảm bảo'], answer: 1,
+    explanation: 'Kiểm toán cung cấp đảm bảo hợp lý (reasonable assurance): mức cao nhưng không tuyệt đối, vì có lấy mẫu, xét đoán và hạn chế vốn có của kiểm soát nội bộ.\nĐảm bảo có giới hạn thuộc về hợp đồng soát xét (review). Hợp đồng thực hiện thủ tục thỏa thuận trước không đưa ra đảm bảo.' },
+  { id: 'aa-02', course: 'acca', subject: 'framework', difficulty: 'medium',
+    question: 'Công ty kiểm toán lập báo cáo tài chính cho khách hàng, sau đó chính nhóm này kiểm toán báo cáo đó. Nguy cơ đạo đức chủ yếu phát sinh là:',
+    options: ['Nguy cơ tự kiểm tra (self-review)', 'Nguy cơ bị đe dọa (intimidation)', 'Nguy cơ quen thuộc (familiarity)', 'Nguy cơ bào chữa (advocacy)'], answer: 0,
+    explanation: 'Nhóm kiểm toán phải đánh giá chính công việc của mình nên khó phát hiện hoặc thừa nhận sai sót: đây là nguy cơ tự kiểm tra.\nBiện pháp thường dùng là tách nhóm lập báo cáo khỏi nhóm kiểm toán. Với đơn vị có lợi ích công chúng, dịch vụ này bị cấm.' },
+  { id: 'aa-03', course: 'acca', subject: 'risk', difficulty: 'medium',
+    question: 'Kiểm toán viên đánh giá rủi ro tiềm tàng và rủi ro kiểm soát đều cao. Để giữ rủi ro kiểm toán ở mức thấp chấp nhận được, kiểm toán viên cần:',
+    options: ['Chấp nhận rủi ro phát hiện cao hơn', 'Giảm rủi ro phát hiện bằng cách mở rộng thử nghiệm cơ bản', 'Giảm rủi ro tiềm tàng bằng cách tăng cỡ mẫu', 'Chỉ dựa vào thử nghiệm kiểm soát'], answer: 1,
+    explanation: 'AR = IR × CR × DR. Rủi ro tiềm tàng và rủi ro kiểm soát thuộc về đơn vị, kiểm toán viên chỉ đánh giá chứ không thay đổi được. Biến số kiểm soát được là rủi ro phát hiện.\nMuốn DR thấp hơn: tăng cỡ mẫu, dùng nhân sự kinh nghiệm hơn, thực hiện nhiều thử nghiệm cơ bản gần ngày kết thúc năm.' },
+  { id: 'aa-04', course: 'acca', subject: 'risk', difficulty: 'hard',
+    question: 'Tình huống nào sau đây là ví dụ về rủi ro tiềm tàng (inherent risk)?',
+    options: ['Đơn vị không lập đối chiếu ngân hàng hằng tháng', 'Kiểm toán viên chọn cỡ mẫu quá nhỏ', 'Hàng tồn kho là thời trang nhanh lỗi mốt', 'Nhóm kiểm toán thiếu kinh nghiệm trong ngành'], answer: 2,
+    explanation: 'Hàng dễ lỗi mốt khiến tồn kho có khả năng bị ghi cao hơn giá trị thuần có thể thực hiện được, do bản chất của ngành, trước khi xét đến kiểm soát. Đó là rủi ro tiềm tàng.\nKhông đối chiếu ngân hàng là rủi ro kiểm soát. Cỡ mẫu nhỏ và nhóm thiếu kinh nghiệm làm tăng rủi ro phát hiện.' },
+  { id: 'aa-05', course: 'acca', subject: 'control', difficulty: 'easy',
+    question: 'Tại một cửa hàng, cùng một nhân viên thu tiền mặt, ghi sổ quỹ và đối chiếu ngân hàng. Khuyến nghị phù hợp nhất là:',
+    options: ['Yêu cầu nhân viên đối chiếu hai lần mỗi tháng', 'Phân tách trách nhiệm thu tiền, ghi sổ và đối chiếu cho những người khác nhau', 'Chuyển toàn bộ sổ quỹ sang bảng tính', 'Kiểm toán viên thực hiện đối chiếu thay đơn vị'], answer: 1,
+    explanation: 'Thiếu phân tách trách nhiệm tạo cơ hội chiếm dụng tiền rồi che giấu bằng cách sửa sổ. Giải pháp là giao việc giữ tài sản, ghi sổ và đối chiếu cho những người khác nhau.\nKiểm toán viên không thể làm thay kiểm soát của đơn vị, vì điều đó ảnh hưởng đến tính độc lập.' },
+  { id: 'aa-06', course: 'acca', subject: 'control', difficulty: 'medium',
+    question: 'Thủ tục nào sau đây là thử nghiệm kiểm soát (test of control)?',
+    options: ['Gửi thư xác nhận số dư phải thu', 'Tính lại chi phí khấu hao', 'So sánh biên lợi nhuận gộp với năm trước', 'Kiểm tra một mẫu đơn đặt hàng để tìm chữ ký phê duyệt'], answer: 3,
+    explanation: 'Kiểm tra chữ ký phê duyệt cho bằng chứng rằng kiểm soát đã vận hành, nên đây là thử nghiệm kiểm soát.\nBa thủ tục còn lại là thử nghiệm cơ bản: thư xác nhận và tính lại là kiểm tra chi tiết, so sánh biên lợi nhuận là thủ tục phân tích.' },
+  { id: 'aa-07', course: 'acca', subject: 'evidence', difficulty: 'easy',
+    question: 'Bằng chứng nào có độ tin cậy cao nhất đối với số dư tiền gửi ngân hàng?',
+    options: ['Bản đối chiếu ngân hàng do đơn vị lập', 'Giải trình miệng của kế toán trưởng', 'Thư xác nhận ngân hàng gửi trực tiếp cho kiểm toán viên', 'Bản sao kê do đơn vị photo lại'], answer: 2,
+    explanation: 'Theo ISA 500, bằng chứng đáng tin cậy hơn khi đến từ nguồn độc lập bên ngoài, do kiểm toán viên trực tiếp thu thập và ở dạng văn bản. Thư xác nhận gửi thẳng cho kiểm toán viên đáp ứng cả ba.\nBản photo qua tay đơn vị có nguy cơ bị chỉnh sửa.' },
+  { id: 'aa-08', course: 'acca', subject: 'evidence', difficulty: 'hard',
+    question: 'Kiểm toán viên chọn mẫu phiếu giao hàng, lần theo đến hóa đơn bán hàng rồi đến sổ doanh thu. Thủ tục này chủ yếu kiểm tra cơ sở dẫn liệu nào của doanh thu?',
+    options: ['Tính phát sinh (occurrence)', 'Tính đầy đủ (completeness)', 'Quyền và nghĩa vụ', 'Đánh giá'], answer: 1,
+    explanation: 'Đi từ chứng từ gốc đến sổ sách giúp phát hiện hàng đã giao nhưng chưa ghi doanh thu, tức là kiểm tra tính đầy đủ.\nĐi theo chiều ngược lại, từ sổ doanh thu về phiếu giao hàng, sẽ kiểm tra tính phát sinh.' },
+  { id: 'aa-09', course: 'acca', subject: 'report', difficulty: 'medium',
+    question: 'Hàng tồn kho bị ghi cao hơn thực tế ở mức trọng yếu nhưng không lan tỏa. Ban giám đốc từ chối điều chỉnh. Kiểm toán viên nên đưa ra:',
+    options: ['Ý kiến chấp nhận toàn phần kèm đoạn nhấn mạnh', 'Ý kiến ngoại trừ', 'Ý kiến trái ngược', 'Từ chối đưa ra ý kiến'], answer: 1,
+    explanation: 'Theo ISA 705, sai sót trọng yếu nhưng không lan tỏa dẫn đến ý kiến ngoại trừ ("except for").\nÝ kiến trái ngược dành cho sai sót trọng yếu và lan tỏa. Từ chối đưa ra ý kiến dành cho trường hợp không thu thập được đủ bằng chứng và ảnh hưởng có thể lan tỏa. Đoạn nhấn mạnh không thay thế được ý kiến không chấp nhận toàn phần.' },
+  { id: 'aa-10', course: 'acca', subject: 'report', difficulty: 'medium',
+    question: 'Sau ngày kết thúc năm tài chính nhưng trước ngày ký báo cáo kiểm toán, một khách hàng lớn còn nợ tại ngày cuối năm tuyên bố phá sản. Theo IAS 10, sự kiện này thường được xử lý là:',
+    options: ['Sự kiện cần điều chỉnh báo cáo tài chính', 'Sự kiện không cần điều chỉnh, chỉ thuyết minh', 'Bỏ qua vì xảy ra sau ngày cuối năm', 'Ghi nhận vào năm tài chính tiếp theo'], answer: 0,
+    explanation: 'Khách hàng phá sản sau ngày cuối năm thường xác nhận khoản phải thu đã suy giảm giá trị tại ngày đó, nên đây là sự kiện cần điều chỉnh.\nTheo ISA 560, kiểm toán viên cần thực hiện thủ tục để nhận diện các sự kiện như vậy cho đến ngày ký báo cáo kiểm toán.' }
+];
+
+const SEED_LESSONS = [
+  { id: 'l-cfa-1', course: 'cfa', subject: 'quant', tier: 'free', minutes: 12, title: 'Giá trị thời gian của tiền',
+    summary: 'Một đồng hôm nay có giá trị hơn một đồng trong tương lai, vì có thể đem đầu tư để sinh lãi. Hầu hết bài toán định giá ở Level I, từ trái phiếu đến cổ phiếu, đều quay về một việc: đưa dòng tiền về cùng một thời điểm rồi mới so sánh.\n- Lãi suất r có thể hiểu là tỷ suất yêu cầu, tỷ lệ chiết khấu hoặc chi phí cơ hội.\n- Tần suất ghép lãi càng cao thì lãi suất hiệu dụng càng lớn.\n- Luôn để r và N cùng đơn vị kỳ: lãi suất theo quý thì N tính theo quý.',
+    formulas: 'Giá trị tương lai: FV = PV × (1 + r)^N\nGiá trị hiện tại: PV = FV / (1 + r)^N\nGhép lãi m lần mỗi năm: FV = PV × (1 + r/m)^(m×N)\nLãi suất hiệu dụng: EAR = (1 + r/m)^m − 1\nDòng tiền đều vô hạn: PV = PMT / r',
+    example: 'Bạn gửi 100 triệu đồng, lãi suất danh nghĩa 8%/năm, ghép lãi hằng quý, trong 2 năm.\n- Lãi suất mỗi quý: 8% / 4 = 2%. Số kỳ: 4 × 2 = 8.\n- FV = 100 × 1,02^8 ≈ 117,17 triệu đồng.\n- EAR = 1,02^4 − 1 ≈ 8,24%, cao hơn mức 8% niêm yết.' },
+  { id: 'l-cfa-2', course: 'cfa', subject: 'ethics', tier: 'free', minutes: 15, title: 'Bảy nhóm Chuẩn mực hành nghề',
+    summary: 'Đề thi ít hỏi thuộc lòng tên chuẩn mực. Câu hỏi thường đưa một tình huống và yêu cầu chọn hành động phù hợp nhất. Cách làm hiệu quả là xác định ai đang bị ảnh hưởng trước, rồi mới tìm chuẩn mực tương ứng.\n- Khi luật địa phương và Chuẩn mực khác nhau, tuân theo quy định nghiêm ngặt hơn.\n- Công bố thông tin là cần thiết, nhưng không phải lúc nào cũng đủ.\n- Lợi ích của khách hàng đứng trước lợi ích của công ty và của bản thân.',
+    formulas: 'I: Tính chuyên nghiệp\nII: Tính liêm chính của thị trường vốn\nIII: Nghĩa vụ với khách hàng\nIV: Nghĩa vụ với người sử dụng lao động\nV: Phân tích, khuyến nghị và hành động đầu tư\nVI: Xung đột lợi ích\nVII: Trách nhiệm của thành viên và thí sinh CFA',
+    example: 'An quản lý danh mục và biết khách hàng lớn nhất sắp bán một lượng lớn cổ phiếu X. An bán cổ phiếu X của cá nhân mình trước.\n- Người bị ảnh hưởng: khách hàng, vì giá có thể giảm trước khi lệnh của họ được thực hiện.\n- Chuẩn mực vi phạm: VI(B) Ưu tiên giao dịch.\n- Hành động đúng: giao dịch của khách hàng phải được thực hiện trước giao dịch cá nhân.' },
+  { id: 'l-cfa-3', course: 'cfa', subject: 'fixed', tier: 'pro', minutes: 20, title: 'Duration và độ lồi của trái phiếu',
+    summary: 'Giá trái phiếu và lợi suất đi ngược chiều nhau. Duration cho biết giá nhạy đến đâu khi lợi suất đổi, còn độ lồi sửa sai số do quan hệ giá và lợi suất là đường cong chứ không phải đường thẳng.\n- Duration tăng khi kỳ hạn dài hơn, coupon thấp hơn hoặc lợi suất thấp hơn.\n- Với thay đổi lợi suất nhỏ, chỉ dùng duration là đủ gần đúng.\n- Độ lồi dương có lợi cho người nắm giữ: giá tăng nhiều hơn khi lợi suất giảm, và giảm ít hơn khi lợi suất tăng.',
+    formulas: 'Duration điều chỉnh: ModDur = MacDur / (1 + r), với r là lợi suất mỗi kỳ\nƯớc lượng bậc nhất: %ΔP ≈ −ModDur × Δy\nCó điều chỉnh độ lồi: %ΔP ≈ −ModDur × Δy + ½ × Convexity × (Δy)²\nMoney duration: ModDur × giá trị thị trường của vị thế',
+    example: 'Trái phiếu có ModDur 6,5 và độ lồi 60. Lợi suất tăng 1%.\n- Tác động của duration: −6,5 × 1% = −6,50%.\n- Tác động của độ lồi: ½ × 60 × 0,01² = +0,30%.\n- Giá thay đổi xấp xỉ −6,20%. Nếu bỏ qua độ lồi, bạn sẽ ước tính mức giảm quá lớn.' },
+  { id: 'l-cfa-4', course: 'cfa', subject: 'fsa', tier: 'pro', minutes: 18, title: 'Phân tích ROE bằng mô hình DuPont',
+    summary: 'Hai công ty có cùng ROE có thể kiếm tiền theo cách rất khác nhau. DuPont tách ROE thành ba câu hỏi: mỗi đồng doanh thu giữ lại bao nhiêu lợi nhuận, tài sản được dùng hiệu quả thế nào, và công ty vay nhiều đến đâu.\n- ROE tăng nhờ biên lợi nhuận hoặc vòng quay thường là dấu hiệu tốt về vận hành.\n- ROE tăng chủ yếu nhờ đòn bẩy đi kèm rủi ro tài chính cao hơn.\n- Khi so sánh công ty, hãy chọn cùng ngành vì vòng quay và biên lợi nhuận khác nhau nhiều giữa các ngành.',
+    formulas: 'Ba nhân tố: ROE = Biên lợi nhuận ròng × Vòng quay tài sản × Đòn bẩy\nBiên lợi nhuận ròng: Lợi nhuận ròng / Doanh thu\nVòng quay tài sản: Doanh thu / Tổng tài sản bình quân\nĐòn bẩy tài chính: Tổng tài sản bình quân / Vốn chủ sở hữu bình quân',
+    example: 'Năm trước: 10% × 1,2 × 1,5 = 18,0%. Năm nay: 8% × 1,2 × 2,0 = 19,2%.\n- ROE tăng 1,2 điểm phần trăm, nhìn qua có vẻ tích cực.\n- Tuy nhiên biên lợi nhuận giảm từ 10% xuống 8% và vòng quay không đổi.\n- Toàn bộ mức tăng đến từ đòn bẩy, tức là chất lượng ROE đã giảm.' },
+  { id: 'l-aa-1', course: 'acca', subject: 'framework', tier: 'free', minutes: 10, title: 'Năm yếu tố của dịch vụ đảm bảo',
+    summary: 'Dịch vụ đảm bảo giúp người sử dụng tin cậy hơn vào một thông tin do bên khác chịu trách nhiệm. Kiểm toán báo cáo tài chính là ví dụ quen thuộc nhất. Trong bài thi, bạn cần nêu được từng yếu tố và gắn nó với tình huống cụ thể.\n- Đảm bảo hợp lý: mức cao, kết luận ở dạng khẳng định, ví dụ kiểm toán.\n- Đảm bảo có giới hạn: mức thấp hơn, kết luận ở dạng phủ định, ví dụ soát xét.',
+    formulas: 'Ba bên liên quan: người thực hành, bên chịu trách nhiệm, người sử dụng\nĐối tượng: thông tin được đánh giá\nTiêu chí: chuẩn dùng để đánh giá, ví dụ IFRS\nBằng chứng: đầy đủ và thích hợp\nBáo cáo: kết luận bằng văn bản',
+    example: 'Áp dụng cho cuộc kiểm toán Công ty Hoa Sen:\n- Ba bên: công ty kiểm toán, ban giám đốc Hoa Sen, các cổ đông.\n- Đối tượng: báo cáo tài chính năm. Tiêu chí: IFRS.\n- Bằng chứng: thư xác nhận ngân hàng, chứng kiến kiểm kê, kiểm tra hóa đơn.\n- Báo cáo: báo cáo kiểm toán gửi cổ đông.' },
+  { id: 'l-aa-2', course: 'acca', subject: 'risk', tier: 'free', minutes: 16, title: 'Mô hình rủi ro kiểm toán',
+    summary: 'Rủi ro kiểm toán là khả năng kiểm toán viên đưa ra ý kiến không phù hợp khi báo cáo tài chính còn sai sót trọng yếu. Mô hình này quyết định bạn cần làm bao nhiêu việc và tập trung vào đâu.\n- Rủi ro tiềm tàng và rủi ro kiểm soát thuộc về đơn vị. Kiểm toán viên chỉ đánh giá.\n- Rủi ro phát hiện là phần kiểm toán viên chủ động điều chỉnh.\n- Khi trả lời câu hỏi tình huống, viết đủ hai phần: rủi ro nằm ở khoản mục nào, và kiểm toán viên phản ứng ra sao.',
+    formulas: 'Rủi ro kiểm toán: AR = IR × CR × DR\nRủi ro có sai sót trọng yếu: IR × CR\nRủi ro phát hiện cần đạt: DR = AR / (IR × CR)',
+    example: 'Kiểm toán viên muốn AR = 5%, đánh giá IR = 80% và CR = 50%.\n- DR = 5% / (80% × 50%) = 12,5%.\n- Nếu kiểm soát yếu hơn và CR = 100%, DR phải giảm còn 6,25%.\n- Hệ quả: cỡ mẫu lớn hơn và nhiều thử nghiệm cơ bản hơn. Trên thực tế, các mức này thường được đánh giá định tính là cao, trung bình, thấp.' },
+  { id: 'l-aa-3', course: 'acca', subject: 'control', tier: 'pro', minutes: 22, title: 'Trình bày khiếm khuyết kiểm soát nội bộ',
+    summary: 'Câu hỏi về kiểm soát nội bộ thường yêu cầu nêu khiếm khuyết, hậu quả và khuyến nghị. Viết theo cấu trúc cố định giúp bạn không bỏ sót ý và tiết kiệm thời gian.\n- Khiếm khuyết: chỉ ra chi tiết cụ thể trong tình huống, không viết chung chung.\n- Hậu quả: giải thích điều gì có thể sai, liên hệ đến tiền hoặc báo cáo tài chính.\n- Khuyến nghị: nêu ai làm, làm gì và tần suất ra sao.',
+    formulas: 'Cấu trúc trả lời: Khiếm khuyết → Hậu quả → Khuyến nghị\nThử nghiệm kiểm soát: kiểm tra dấu vết cho thấy kiểm soát đã vận hành\nHoạt động kiểm soát cần nhớ: phê duyệt, đối chiếu, phân tách trách nhiệm, kiểm soát vật chất, soát xét',
+    example: 'Tình huống: đơn đặt hàng không cần phê duyệt trước khi gửi nhà cung cấp.\n- Hậu quả: nhân viên có thể đặt hàng không cần thiết hoặc cho mục đích cá nhân, làm lãng phí tiền của công ty.\n- Khuyến nghị: trưởng bộ phận phê duyệt mọi đơn hàng; đơn vượt hạn mức cần giám đốc ký.\n- Thử nghiệm kiểm soát: chọn mẫu đơn hàng trong năm và kiểm tra chữ ký phê duyệt.' },
+  { id: 'l-aa-4', course: 'acca', subject: 'report', tier: 'pro', minutes: 18, title: 'Chọn đúng loại ý kiến kiểm toán',
+    summary: 'Để chọn ý kiến, hãy trả lời lần lượt ba câu hỏi: vấn đề có trọng yếu không, bản chất là sai sót hay thiếu bằng chứng, và ảnh hưởng có lan tỏa không.\n- Lan tỏa nghĩa là ảnh hưởng không giới hạn ở vài khoản mục, hoặc chiếm phần lớn báo cáo tài chính.\n- Đoạn nhấn mạnh dùng cho vấn đề đã được trình bày đúng. Nó không làm thay đổi ý kiến.\n- Khi ý kiến không phải chấp nhận toàn phần, báo cáo phải có phần cơ sở của ý kiến giải thích lý do.',
+    formulas: 'Sai sót trọng yếu, không lan tỏa: Ý kiến ngoại trừ\nSai sót trọng yếu và lan tỏa: Ý kiến trái ngược\nThiếu bằng chứng, không lan tỏa: Ý kiến ngoại trừ\nThiếu bằng chứng và lan tỏa: Từ chối đưa ra ý kiến',
+    example: 'Một vụ cháy phá hủy toàn bộ sổ sách kế toán, và đơn vị không có bản sao lưu.\n- Trọng yếu: có, vì ảnh hưởng đến mọi khoản mục.\n- Bản chất: thiếu bằng chứng, chưa kết luận được là có sai sót.\n- Lan tỏa: có. Kết luận: từ chối đưa ra ý kiến.' }
+];
+
+function seedDB() {
+  const now = Date.now();
+  return {
+    users: [
+      { id: 'u-free', name: 'Minh Anh', email: 'student@passm.vn', password: '123456', role: 'student', proUntil: null, createdAt: now },
+      { id: 'u-pro', name: 'Quốc Bảo', email: 'pro@passm.vn', password: '123456', role: 'student', proUntil: addMonths(now, 12), createdAt: now },
+      { id: 'u-admin', name: 'Quản trị viên', email: 'admin@passm.vn', password: 'admin123', role: 'admin', proUntil: null, createdAt: now }
+    ],
+    questions: structuredClone(SEED_QUESTIONS),
+    lessons: structuredClone(SEED_LESSONS),
+    attempts: [],      // lịch sử luyện tập và thi thử
+    exams: {},         // bài thi đang làm dở, theo userId
+    notes: {},         // notes[userId][lessonId]
+    completed: {},     // completed[userId][lessonId] = thời điểm hoàn thành
+    bookmarks: {},     // bookmarks[userId] = [questionId]
+    activity: {},      // activity[userId] = [{ ts, icon, text }]
+    days: {},          // days[userId] = ['2026-01-31', ...]
+    prefs: {},         // prefs[userId] = { course }
+    requests: [],      // yêu cầu nâng cấp Pro
+    config: {
+      pro3: 599000, pro12: 1690000,
+      bankName: 'Ngân hàng mẫu', bankAccount: '0000000000', bankOwner: 'PASSM ACADEMY',
+      momoPhone: '0000000000', momoOwner: 'PASSM ACADEMY',
+      isSample: true   // còn true thì modal thanh toán cảnh báo không chuyển tiền
+    }
+  };
+}
+
+/* ============================================================
+ * 2. LƯU TRỮ & TIỆN ÍCH
+ * ============================================================ */
+let db = null;
+let currentUser = null;
+
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch (e) { return null; } },
+  set(key, value) {
+    try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
+  },
+  del(key) { try { localStorage.removeItem(key); } catch (e) {} }
+};
+
+function loadDB() {
+  const raw = store.get(DB_KEY);
+  if (raw) {
+    try { db = Object.assign(seedDB(), JSON.parse(raw)); } catch (e) { db = seedDB(); }
+  } else {
+    db = seedDB();
+    store.set(DB_KEY, JSON.stringify(db));
+  }
+  syncUser();
+}
+function saveDB() {
+  if (!store.set(DB_KEY, JSON.stringify(db))) {
+    toast('Không lưu được dữ liệu: bộ nhớ trình duyệt đã đầy hoặc bị chặn.');
+  }
+}
+function syncUser() {
+  const id = store.get(SESSION_KEY) || (currentUser && currentUser.id);
+  currentUser = db.users.find(u => u.id === id) || null;
+}
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icon = (name, cls = '') => `<i data-lucide="${name}" class="${cls}" aria-hidden="true"></i>`;
+const uid = prefix => prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const money = n => Number(n).toLocaleString('vi-VN') + 'đ';
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+const fmtDate = ts => new Date(ts).toLocaleDateString('vi-VN');
+const fmtDateTime = ts => new Date(ts).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+const letter = i => String.fromCharCode(65 + i);
+function addMonths(ts, n) { const d = new Date(ts); d.setMonth(d.getMonth() + n); return d.getTime(); }
+function dayKey(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function clock(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+function shuffled(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function subjectName(course, subject) { return COURSES[course]?.subjects[subject] || subject; }
+
+// Văn bản thuần → HTML an toàn; dòng bắt đầu bằng "- " thành gạch đầu dòng
+function richText(text) {
+  let html = '', inList = false;
+  for (const lineRaw of String(text || '').split('\n')) {
+    const t = lineRaw.trim();
+    if (!t) continue;
+    if (t.startsWith('- ')) {
+      if (!inList) { html += '<ul class="list-disc pl-5 space-y-1.5 my-3 marker:text-gold">'; inList = true; }
+      html += `<li>${esc(t.slice(2))}</li>`;
+    } else {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<p class="my-2">${esc(t)}</p>`;
+    }
+  }
+  return html + (inList ? '</ul>' : '');
+}
+
+function isPro(user) { return !!user && (user.role === 'admin' || (user.proUntil && user.proUntil > Date.now())); }
+function planBadge(user) {
+  if (user.role === 'admin') return `<span class="tag bg-navy text-white dark:bg-white dark:text-navy">${icon('shield-check')}Admin</span>`;
+  if (isPro(user)) return `<span class="tag bg-gold text-navy">${icon('crown')}Pro</span>`;
+  return '<span class="tag border border-line text-muted">Free</span>';
+}
+const tierTag = tier => tier === 'pro'
+  ? '<span class="tag bg-gold text-navy">PRO</span>'
+  : '<span class="tag border border-line text-muted">FREE</span>';
+const diffTag = d => `<span class="tag bg-page border border-line text-muted">${DIFFS[d] || d}</span>`;
+
+function logActivity(iconName, text) {
+  const id = currentUser.id;
+  db.activity[id] = [{ ts: Date.now(), icon: iconName, text }, ...(db.activity[id] || [])].slice(0, 40);
+  markDay();
+}
+function markDay() {
+  const list = db.days[currentUser.id] = db.days[currentUser.id] || [];
+  if (!list.includes(dayKey())) list.push(dayKey());
+}
+function streak() {
+  const days = new Set(db.days[currentUser.id] || []);
+  const d = new Date();
+  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1); // hôm nay chưa học thì vẫn giữ chuỗi đến hôm qua
+  let n = 0;
+  while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+const myCourse = () => (currentUser && db.prefs[currentUser.id]?.course) || 'cfa';
+const myBookmarks = () => db.bookmarks[currentUser.id] || [];
+const myDone = () => db.completed[currentUser.id] || {};
+const myAttempts = () => db.attempts.filter(a => a.userId === currentUser.id).sort((a, b) => b.ts - a.ts);
+const myExam = () => (currentUser ? db.exams[currentUser.id] : null);
+
+function courseStats(course) {
+  const items = myAttempts().filter(a => a.course === course).flatMap(a => a.items).filter(i => i.chosen !== null);
+  const lessons = db.lessons.filter(l => l.course === course);
+  const done = myDone();
+  return {
+    items,
+    answered: items.length,
+    correct: items.filter(i => i.chosen === i.answer).length,
+    lessons,
+    lessonsDone: lessons.filter(l => done[l.id]).length
+  };
+}
+
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  // Mở lại popover để thông báo luôn nằm trên hộp thoại
+  if (el.showPopover) { try { el.hidePopover(); } catch (e) {} try { el.showPopover(); } catch (e) {} }
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => {
+    el.classList.remove('show');
+    if (el.hidePopover) { try { el.hidePopover(); } catch (e) {} }
+  }, 3400);
+}
+
+function drawIcons() { if (window.lucide) lucide.createIcons(); }
+
+function openModal(html, width = 480) {
+  const m = $('#modal');
+  m.style.maxWidth = width + 'px';
+  m.innerHTML = html;
+  if (!m.open) m.showModal();
+  m.scrollTop = 0;
+  drawIcons();
+}
+function closeModal() { const m = $('#modal'); if (m.open) m.close(); }
+const modalHead = title => `
+  <div class="flex items-center justify-between gap-4 px-5 sm:px-6 pt-5">
+    <h2 id="modal-title" class="text-xl font-bold">${title}</h2>
+    <button type="button" class="btn btn-line btn-icon" data-act="closeModal" aria-label="Đóng">${icon('x')}</button>
+  </div>`;
+
+let confirmCallback = null;
+function askConfirm({ title, body, ok, danger }, callback) {
+  confirmCallback = callback;
+  openModal(`${modalHead(title)}
+    <div class="px-5 sm:px-6 pb-6 pt-3">
+      <p class="text-muted">${body}</p>
+      <div class="flex flex-wrap justify-end gap-3 mt-6">
+        <button type="button" class="btn btn-line" data-act="closeModal">Quay lại</button>
+        <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-act="confirmOk">${ok}</button>
+      </div>
+    </div>`, 440);
+}
+
+function download(filename, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ============================================================
+ * 3. ĐIỀU HƯỚNG & TRẠNG THÁI GIAO DIỆN
+ * ============================================================ */
+const TABS = [
+  { id: 'dashboard', label: 'Tổng quan', icon: 'layout-dashboard' },
+  { id: 'study', label: 'Study', icon: 'book-open' },
+  { id: 'practice', label: 'Practice', icon: 'pencil-line' },
+  { id: 'mock', label: 'Mock Exam', icon: 'timer' },
+  { id: 'history', label: 'Lịch sử & Đánh dấu', icon: 'history' },
+  { id: 'billing', label: 'Gói học & Thanh toán', icon: 'credit-card' },
+  { id: 'admin', label: 'Quản trị', icon: 'shield-check', admin: true }
+];
+
+const ui = {
+  drawer: false, landingMenu: false, afterLogin: null,
+  practice: null, practiceFilter: { subject: 'all', difficulty: 'all', bookmarked: false, shuffle: false },
+  resultFilter: 'all', examMinutes: 15,
+  adminSearch: '', adminCourse: 'all', adminLimit: 50,
+  pay: null
+};
+
+function route() {
+  const parts = location.hash.replace(/^#\/?/, '').split('/').map(p => { try { return decodeURIComponent(p); } catch (e) { return p; } });
+  return parts[0] === 'app' ? { view: 'app', tab: parts[1] || 'dashboard', param: parts[2] || null } : { view: 'landing' };
+}
+function go(tab, param) {
+  const hash = tab === 'landing' ? '#/' : '#/app/' + tab + (param ? '/' + encodeURIComponent(param) : '');
+  ui.drawer = false;
+  if (location.hash === hash) { render(); window.scrollTo({ top: 0, behavior: 'instant' }); }
+  else location.hash = hash;
+}
+
+// Đăng nhập xong mới chạy tiếp hành động đang dở
+function requireLogin(next) {
+  if (currentUser) { next(); return; }
+  ui.afterLogin = next;
+  openAuth('login');
+}
+
+function render() {
+  const active = document.activeElement;
+  const focusKey = active && active.dataset && active.dataset.act
+    ? `[data-act="${active.dataset.act}"]` + (active.dataset.id ? `[data-id="${CSS.escape(active.dataset.id)}"]` : '') : null;
+
+  const r = route();
+  if (r.view === 'app' && !currentUser) {
+    $('#app').innerHTML = landingView();
+    drawIcons();
+    if (!$('#modal').open) requireLogin(() => render());
+    return;
+  }
+  $('#app').innerHTML = r.view === 'app' ? appView(r) : landingView();
+  drawIcons();
+  const subTab = $('[data-act="adminTab"][aria-current]');
+  if (subTab) subTab.parentElement.scrollLeft = subTab.offsetLeft - subTab.parentElement.offsetLeft - 16;
+  if (focusKey) { const el = $(focusKey); if (el) el.focus({ preventScroll: true }); }
+}
+
+/* ============================================================
+ * 4. TRANG CHỦ
+ * ============================================================ */
+const logo = (onDark = false) => `
+  <span class="inline-flex items-center gap-2">
+    <span class="text-2xl font-extrabold tracking-tight leading-none ${onDark ? 'text-white' : 'text-ink'}">Pass<span class="text-gold">M</span></span>
+    <span class="text-[11px] font-bold leading-none px-1.5 py-1 rounded ${onDark ? 'bg-white/10 text-goldlight' : 'bg-navy text-goldlight'}">ACADEMY</span>
+  </span>`;
+const themeButton = () => `
+  <button type="button" class="btn btn-line btn-icon" data-act="theme" aria-label="Đổi giao diện sáng hoặc tối">
+    <span class="dark:hidden">${icon('moon')}</span><span class="hidden dark:block">${icon('sun')}</span>
+  </button>`;
+
+const LANDING_LINKS = [['method', 'Cách học'], ['space', 'Không gian học'], ['pricing', 'Bảng giá'], ['faq', 'FAQ']];
+
+const FAQS = [
+  ['Tài khoản dùng thử học được những gì?', 'Bạn đọc được mọi bài gắn nhãn FREE, dùng đầy đủ Practice, Mock Exam, ghi chú và bookmark. Gói Pro mở thêm toàn bộ bài học gắn nhãn PRO.'],
+  ['Sau khi chuyển khoản, bao giờ gói Pro được kích hoạt?', 'Bạn bấm “Tôi đã chuyển khoản” để gửi yêu cầu. Quản trị viên đối chiếu mã đơn hàng rồi duyệt, và tài khoản lên Pro ngay sau bước duyệt đó. Trạng thái luôn hiển thị trong mục Gói học & Thanh toán.'],
+  ['Tiến độ và ghi chú của tôi được lưu ở đâu?', 'Dữ liệu nằm trong trình duyệt trên thiết bị bạn đang dùng. Nếu đổi máy, đổi trình duyệt hoặc xóa dữ liệu duyệt web, bạn sẽ không thấy tiến độ cũ.'],
+  ['PassM Academy có thuộc CFA Institute hay ACCA không?', 'Không. PassM Academy là nền tảng luyện thi độc lập. Bạn vẫn đăng ký dự thi và xem đề cương chính thức trực tiếp tại CFA Institute và ACCA.']
+];
+
+function pricingCards() {
+  const c = db.config;
+  const saving = Math.round((1 - c.pro12 / (c.pro3 * 4)) * 100);
+  const user = currentUser;
+  const plans = [
+    { id: 'free', name: 'Dùng thử', price: '0đ', per: 'không giới hạn thời gian', cta: user ? 'Vào học ngay' : 'Bắt đầu miễn phí',
+      items: ['Các bài học gắn nhãn FREE', 'Practice có giải thích chi tiết', 'Mock Exam 15, 30 và 60 phút', 'Ghi chú, bookmark và lịch sử'] },
+    { id: 'pro3', name: 'Pro 3 tháng', price: money(c.pro3), per: `khoảng ${money(Math.round(c.pro3 / 3000) * 1000)} mỗi tháng`, cta: 'Chọn Pro 3 tháng',
+      items: ['Mọi quyền lợi của gói Dùng thử', 'Mở toàn bộ bài học PRO', 'Cả CFA Level I và ACCA AA', 'Hợp với giai đoạn nước rút'] },
+    { id: 'pro12', name: 'Pro 1 năm', price: money(c.pro12), per: `khoảng ${money(Math.round(c.pro12 / 12000) * 1000)} mỗi tháng`, cta: 'Chọn Pro 1 năm', main: true,
+      note: saving > 0 ? `Tiết kiệm ${saving}%` : '',
+      items: ['Mọi quyền lợi của gói Dùng thử', 'Mở toàn bộ bài học PRO', 'Cả CFA Level I và ACCA AA', 'Đủ thời gian học và ôn lại từ đầu'] }
+  ];
+  return `<div class="grid gap-5 lg:grid-cols-3 items-stretch">${plans.map(p => `
+    <div class="flex flex-col rounded-[14px] p-6 border ${p.main ? 'bg-navy text-white border-gold' : 'bg-card border-line'}">
+      <div class="flex items-center justify-between gap-3 min-h-[26px]">
+        <h3 class="font-semibold text-lg">${p.name}</h3>
+        ${p.note ? `<span class="tag bg-gold text-navy">${p.note}</span>` : ''}
+      </div>
+      <p class="mt-4 text-4xl font-bold tracking-tight">${p.price}</p>
+      <p class="mt-1 text-sm ${p.main ? 'text-white/75' : 'text-muted'}">${p.per}</p>
+      <ul class="mt-6 mb-7 space-y-3 text-[.95rem]">
+        ${p.items.map(i => `<li class="flex gap-2.5">${icon('check', `w-5 h-5 mt-0.5 shrink-0 ${p.main ? 'text-goldlight' : 'text-goldink'}`)}<span>${i}</span></li>`).join('')}
+      </ul>
+      <button type="button" class="btn ${p.main ? 'btn-gold' : 'btn-line'} w-full mt-auto" data-act="choosePlan" data-id="${p.id}">${p.cta}</button>
+    </div>`).join('')}</div>`;
+}
+
+function landingView() {
+  const enter = currentUser
+    ? `<button type="button" class="btn btn-primary" data-act="tab" data-id="dashboard">Vào Dashboard</button>`
+    : `<button type="button" class="btn btn-primary" data-act="login">Đăng nhập</button>`;
+  const steps = [
+    ['01 / STUDY', 'Hiểu từ gốc', 'Mỗi bài gói trong phần tóm tắt, công thức trọng tâm và một ví dụ tính đến con số cuối. Bạn ghi chú ngay bên dưới bài.'],
+    ['02 / PRACTICE', 'Luyện để hiểu hơn', 'Chấm ngay từng câu. Phần giải thích nói rõ vì sao đáp án đúng, và các phương án còn lại sai ở đâu.'],
+    ['03 / MOCK EXAM', 'Quen với nhịp thi', 'Đồng hồ đếm ngược, gắn cờ câu phân vân và tự nộp khi hết giờ. Xong bài, bạn làm lại đúng những câu đã sai.']
+  ];
+  const preview = [['Phương pháp định lượng', 72], ['Đạo đức nghề nghiệp', 45], ['Thu nhập cố định', 20]];
+  return `
+  <header class="sticky top-0 z-30 bg-page/95 backdrop-blur border-b border-line">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-3">
+      <a href="#/" aria-label="PassM Academy, về trang chủ">${logo()}</a>
+      <nav class="hidden md:flex items-center gap-7 text-[.95rem] font-medium" aria-label="Điều hướng chính">
+        ${LANDING_LINKS.map(([id, t]) => `<button type="button" class="py-2 hover:text-goldink" data-act="scroll" data-id="${id}">${t}</button>`).join('')}
+      </nav>
+      <div class="flex items-center gap-2">
+        ${themeButton()}
+        <div class="hidden sm:block">${enter}</div>
+        <button type="button" class="btn btn-line btn-icon md:hidden" data-act="landingMenu" aria-label="Mở menu" aria-expanded="${ui.landingMenu}">${icon(ui.landingMenu ? 'x' : 'menu')}</button>
+      </div>
+    </div>
+    ${ui.landingMenu ? `<nav class="md:hidden border-t border-line px-4 py-3 bg-page" aria-label="Menu di động">
+      ${LANDING_LINKS.map(([id, t]) => `<button type="button" class="block w-full text-left py-3 font-medium" data-act="scroll" data-id="${id}">${t}</button>`).join('')}
+      <div class="sm:hidden pt-2 pb-1 grid">${enter}</div>
+    </nav>` : ''}
+  </header>
+
+  <main>
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20 lg:pt-20 lg:pb-28 grid lg:grid-cols-[1.1fr_.9fr] gap-14 lg:gap-16 items-center">
+      <div>
+        <h1 class="text-[2.6rem] leading-[1.12] sm:text-6xl sm:leading-[1.08] font-extrabold tracking-tight">Hiểu bài trước,<br>đậu kỳ thi sau.</h1>
+        <p class="mt-6 text-lg text-muted max-w-[34rem]">PassM Academy giúp bạn học CFA Level I và ACCA AA (F8) bằng tiếng Việt: đọc bài ngắn, luyện câu hỏi có giải thích, rồi thi thử theo đúng áp lực thời gian.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <button type="button" class="btn btn-primary px-6 min-h-[50px]" data-act="enter" data-id="study">${icon('book-open')}Khám phá Study</button>
+          <button type="button" class="btn btn-line px-6 min-h-[50px]" data-act="enter" data-id="practice">${icon('pencil-line')}Thử Practice</button>
+        </div>
+      </div>
+      <div class="relative max-w-[430px] w-full mx-auto lg:mr-4" aria-hidden="true">
+        <div class="sheet-back"></div>
+        <div class="notebook pl-[76px] pr-6 pb-8 pt-8 leading-[32px] text-[.95rem]">
+          <p class="text-xl font-bold">Duration, nhớ nhanh</p>
+          <p>Lợi suất tăng thì giá giảm.</p>
+          <p>Giảm bao nhiêu? Xem duration.</p>
+          <p class="font-semibold whitespace-nowrap"><span class="hl">%ΔP ≈ −ModDur × Δy</span></p>
+          <svg viewBox="0 0 300 160" class="w-full h-[160px] block" fill="none">
+            <path d="M34 8V132H290" stroke="rgb(var(--ink))" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M52 16C78 78 150 106 280 118" stroke="rgb(var(--ink))" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M60 56.7L226 128.6" stroke="#D99B26" stroke-width="2.4" stroke-dasharray="6 5" stroke-linecap="round"/>
+            <circle cx="127" cy="85.75" r="5" fill="#D99B26"/>
+            <text x="8" y="20" font-size="13" fill="rgb(var(--ink))">Giá</text>
+            <text x="240" y="152" font-size="13" fill="rgb(var(--ink))">Lợi suất</text>
+            <text x="150" y="78" font-size="13" fill="rgb(var(--goldink))">độ dốc = duration</text>
+          </svg>
+          <p>Đường cong nằm trên tiếp tuyến,</p>
+          <p>nên nhớ <span class="hl font-semibold">cộng thêm độ lồi</span>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-method" class="border-t border-line bg-card">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight max-w-2xl">Ba bước, lặp lại cho đến khi chắc</h2>
+        <ol class="mt-12 grid md:grid-cols-3 gap-10 md:gap-0">
+          ${steps.map(([n, t, d], i) => `<li class="border-t-2 border-gold pt-5 md:pr-8 ${i ? 'md:pl-0' : ''}">
+            <p class="font-bold text-goldink text-sm">${n}</p>
+            <h3 class="mt-2 text-xl font-bold">${t}</h3>
+            <p class="mt-2 text-muted">${d}</p>
+          </li>`).join('')}
+        </ol>
+      </div>
+    </section>
+
+    <section id="sec-space" class="border-t border-line">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-20 grid lg:grid-cols-[.8fr_1.2fr] gap-12 items-center">
+        <div>
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Mở ra là biết hôm nay học gì</h2>
+          <p class="mt-4 text-muted max-w-md">Không gian học gom bài đang dở, tiến độ từng môn và chuỗi ngày học vào một màn hình. Bạn chỉ cần bấm học tiếp.</p>
+          <button type="button" class="btn btn-line mt-7" data-act="enter" data-id="dashboard">Mở không gian học ${icon('arrow-right')}</button>
+        </div>
+        <div class="card overflow-hidden shadow-[0_24px_48px_-32px_rgb(15_37_55/.4)]">
+          <div class="flex items-center justify-between gap-3 px-5 py-3 border-b border-line text-sm">
+            <span class="font-semibold">CFA Level I</span><span class="text-muted">Hình minh họa</span>
+          </div>
+          <div class="p-5 sm:p-7">
+            <p class="text-2xl font-bold">Hôm nay, mình học tiếp nhé?</p>
+            <div class="mt-5 rounded-xl bg-tint p-4 flex flex-wrap items-center justify-between gap-3">
+              <div><p class="font-semibold">Duration và độ lồi của trái phiếu</p><p class="text-sm text-muted">Thu nhập cố định, 20 phút</p></div>
+              <span class="btn btn-primary btn-sm" aria-hidden="true">Học tiếp</span>
+            </div>
+            <div class="mt-6 space-y-5">
+              ${preview.map(([n, v]) => `<div><div class="flex justify-between text-[.95rem] mb-2"><span>${n}</span><span class="font-semibold tabular-nums">${v}%</span></div><div class="bar"><span style="width:${v}%"></span></div></div>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-pricing" class="border-t border-line bg-card">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Học thử trước, nâng cấp khi cần</h2>
+        <p class="mt-3 mb-10 text-muted max-w-xl">Thanh toán một lần cho cả kỳ. Gói Pro không tự động gia hạn.</p>
+        ${pricingCards()}
+      </div>
+    </section>
+
+    <section id="sec-faq" class="border-t border-line">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 py-20">
+        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mb-8">Câu hỏi thường gặp</h2>
+        ${FAQS.map(([q, a], i) => `<div class="faq border-b border-line">
+          <h3><button type="button" class="w-full flex items-center justify-between gap-4 py-5 text-left font-semibold text-lg" data-act="faq" data-id="${i}" aria-expanded="false" aria-controls="faq-${i}">
+            <span>${q}</span>${icon('chevron-down', 'chev w-5 h-5 shrink-0 text-goldink')}</button></h3>
+          <div class="faq-body" id="faq-${i}"><div><p class="pb-6 text-muted">${a}</p></div></div>
+        </div>`).join('')}
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-navy text-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 flex flex-wrap items-center justify-between gap-8">
+      <div class="max-w-xl">
+        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Bắt đầu bằng một bài học ngắn</h2>
+        <p class="mt-3 text-white/75">Tạo tài khoản miễn phí, học bài đầu tiên và làm thử vài câu ngay hôm nay.</p>
+      </div>
+      <button type="button" class="btn btn-gold px-7 min-h-[50px]" data-act="enter" data-id="study">Học bài đầu tiên ${icon('arrow-right')}</button>
+    </div>
+    <div class="border-t border-white/15">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-wrap items-start justify-between gap-6 text-sm text-white/70">
+        <div>${logo(true)}<p class="mt-3">© ${new Date().getFullYear()} PassM Academy</p></div>
+        <p class="max-w-md">PassM Academy hoạt động độc lập, không liên kết với CFA Institute hay ACCA. CFA® là nhãn hiệu của CFA Institute. ACCA là nhãn hiệu của Association of Chartered Certified Accountants.</p>
+      </div>
+    </div>
+  </footer>`;
+}
+
+/* ============================================================
+ * 5. ĐĂNG NHẬP & ĐĂNG KÝ
+ * ============================================================ */
+function openAuth(mode) {
+  const reg = mode === 'register';
+  const demos = [['student@passm.vn', '123456', 'Học viên Free'], ['pro@passm.vn', '123456', 'Học viên Pro'], ['admin@passm.vn', 'admin123', 'Quản trị viên']];
+  openModal(`${modalHead(reg ? 'Tạo tài khoản' : 'Đăng nhập')}
+    <div class="px-5 sm:px-6 pb-6 pt-4">
+      <form data-submit="${reg ? 'register' : 'login'}" class="space-y-4" novalidate>
+        ${reg ? `<div><label class="label" for="au-name">Họ và tên</label><input class="field" id="au-name" name="name" autocomplete="name" required></div>` : ''}
+        <div><label class="label" for="au-email">Email</label><input class="field" id="au-email" name="email" type="email" autocomplete="email" required></div>
+        <div><label class="label" for="au-pass">Mật khẩu</label><input class="field" id="au-pass" name="password" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" required>
+          ${reg ? '<p class="text-sm text-muted mt-1.5">Ít nhất 6 ký tự. Không dùng lại mật khẩu của email hay tài khoản khác.</p>' : ''}</div>
+        <p class="text-bad text-sm font-medium hidden" data-error role="alert"></p>
+        <button class="btn btn-primary w-full">${reg ? 'Tạo tài khoản' : 'Đăng nhập'}</button>
+      </form>
+      <p class="mt-4 text-sm text-center text-muted">${reg ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}
+        <button type="button" class="font-semibold text-goldink underline underline-offset-2 py-1" data-act="authMode" data-id="${reg ? 'login' : 'register'}">${reg ? 'Đăng nhập' : 'Đăng ký miễn phí'}</button></p>
+      ${!reg && SHOW_DEMO_ACCOUNTS ? `<div class="mt-5 pt-5 border-t border-line">
+        <p class="text-sm font-semibold mb-3">Tài khoản dùng thử, bấm để vào ngay</p>
+        <div class="grid gap-2">${demos.map(([e, p, n]) => `<button type="button" class="btn btn-line btn-sm justify-between" data-act="demoLogin" data-id="${e}" data-pass="${p}"><span>${n}</span><span class="text-muted font-normal">${e}</span></button>`).join('')}</div>
+      </div>` : ''}
+    </div>`, 440);
+}
+function formError(form, msg) {
+  const el = $('[data-error]', form);
+  el.textContent = msg; el.classList.remove('hidden');
+}
+function doLogin(email, password) {
+  const user = db.users.find(u => u.email === String(email).trim().toLowerCase() && u.password === password);
+  if (!user) return false;
+  startSession(user);
+  return true;
+}
+function startSession(user) {
+  currentUser = user;
+  store.set(SESSION_KEY, user.id);
+  resetUi();
+  const next = ui.afterLogin;
+  ui.afterLogin = null;
+  closeModal();
+  toast(`Chào ${user.name}!`);
+  if (next) next(); else go('dashboard');
+  checkExamTime();
+}
+function resetUi() {
+  ui.practice = null;
+  ui.practiceFilter = { subject: 'all', difficulty: 'all', bookmarked: false, shuffle: false };
+  ui.resultFilter = 'all'; ui.adminSearch = ''; ui.adminCourse = 'all'; ui.adminLimit = 50; ui.pay = null;
+}
+
+/* ============================================================
+ * 6. KHUNG KHÔNG GIAN HỌC
+ * ============================================================ */
+function appView(r) {
+  const isAdmin = currentUser.role === 'admin';
+  let tab = r.tab;
+  const known = TABS.some(t => t.id === tab) || tab === 'result';
+  if (!known || (tab === 'admin' && !isAdmin)) tab = 'dashboard';
+  const pending = isAdmin ? db.requests.filter(q => q.status === 'pending').length : 0;
+  const exam = myExam();
+  const highlight = tab === 'result' ? 'history' : tab;
+
+  const views = { dashboard: dashboardView, study: studyView, practice: practiceView, mock: mockView, history: historyView, billing: billingView, admin: adminView, result: resultView };
+
+  return `
+  <div class="lg:grid lg:grid-cols-[272px_1fr] min-h-screen">
+    ${ui.drawer ? '<div class="fixed inset-0 z-40 bg-black/50 lg:hidden" data-act="drawer"></div>' : ''}
+    <aside class="${ui.drawer ? 'flex' : 'hidden'} lg:flex flex-col fixed lg:sticky top-0 left-0 z-50 lg:z-auto w-[280px] lg:w-auto h-dvh bg-card border-r border-line p-4 overflow-y-auto">
+      <div class="flex items-center justify-between px-1 pb-5">
+        <a href="#/" aria-label="PassM Academy, về trang chủ">${logo()}</a>
+        <button type="button" class="btn btn-line btn-icon lg:hidden" data-act="drawer" aria-label="Đóng menu">${icon('x')}</button>
+      </div>
+      <label class="label px-1" for="course">Khóa học</label>
+      <select id="course" class="field font-semibold" data-change="course">
+        ${Object.entries(COURSES).map(([id, c]) => `<option value="${id}" ${id === myCourse() ? 'selected' : ''}>${c.name}</option>`).join('')}
+      </select>
+      <nav class="mt-5 space-y-1" aria-label="Không gian học">
+        ${TABS.filter(t => !t.admin || isAdmin).map(t => `
+          <button type="button" class="nav-item ${highlight === t.id ? 'on' : ''}" data-act="tab" data-id="${t.id}" ${highlight === t.id ? 'aria-current="page"' : ''}>
+            ${icon(t.icon)}<span class="flex-1">${t.label}</span>
+            ${t.id === 'mock' && exam ? `<span class="tag bg-gold text-navy tabular-nums" data-timer>${clock(exam.endAt - Date.now())}</span>` : ''}
+            ${t.id === 'admin' && pending ? `<span class="tag bg-gold text-navy" title="Yêu cầu chờ duyệt">${pending}</span>` : ''}
+          </button>`).join('')}
+      </nav>
+      <div class="mt-auto pt-6">
+        <div class="border-t border-line pt-4 flex items-center gap-3">
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold truncate">${esc(currentUser.name)}</p>
+            <p class="text-sm text-muted truncate">${esc(currentUser.email)}</p>
+          </div>
+          ${planBadge(currentUser)}
+        </div>
+        <div class="flex gap-2 mt-4">
+          <button type="button" class="btn btn-line btn-sm flex-1" data-act="logout">${icon('log-out')}Đăng xuất</button>
+          ${themeButton()}
+        </div>
+      </div>
+    </aside>
+    <div class="min-w-0">
+      <div class="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-3 px-4 h-16 bg-page/95 backdrop-blur border-b border-line">
+        <button type="button" class="btn btn-line btn-icon" data-act="drawer" aria-label="Mở menu">${icon('menu')}</button>
+        ${logo()}
+        ${exam ? `<button type="button" class="tag bg-gold text-navy tabular-nums min-h-[36px] px-3 text-sm" data-act="tab" data-id="mock" data-timer aria-label="Về bài thi đang làm">${clock(exam.endAt - Date.now())}</button>` : '<span class="w-[42px]"></span>'}
+      </div>
+      <main class="max-w-5xl mx-auto px-4 sm:px-8 py-7 lg:py-10">${views[tab](r.param)}</main>
+    </div>
+  </div>`;
+}
+const pageHead = (title, sub = '', right = '') => `
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-7">
+    <div><h1 class="text-2xl sm:text-3xl font-bold tracking-tight">${title}</h1>${sub ? `<p class="mt-1.5 text-muted">${sub}</p>` : ''}</div>${right}
+  </div>`;
+const emptyBox = (title, text, action = '') => `
+  <div class="card border-dashed px-6 py-12 text-center"><p class="font-semibold text-lg">${title}</p><p class="text-muted mt-1 max-w-md mx-auto">${text}</p>${action ? `<div class="mt-5">${action}</div>` : ''}</div>`;
+
+/* ---------- Tab 1: Tổng quan ---------- */
+function dashboardView() {
+  const course = myCourse(), s = courseStats(course), h = new Date().getHours();
+  const hello = h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
+  const done = myDone();
+  const next = s.lessons.find(l => !done[l.id] && (l.tier === 'free' || isPro(currentUser)));
+  const kpis = [
+    ['Tổng câu đã làm', s.answered, 'pencil-line'],
+    ['Tỷ lệ chính xác', s.answered ? pct(s.correct, s.answered) + '%' : '–', 'target'],
+    ['Bài học hoàn thành', `${s.lessonsDone}/${s.lessons.length}`, 'book-open'],
+    ['Chuỗi ngày học', streak() + ' ngày', 'flame']
+  ];
+  const bank = db.questions.filter(q => q.course === course);
+  const seen = new Set(s.items.map(i => i.id));
+  const rows = Object.entries(COURSES[course].subjects).map(([id, name]) => {
+    const ls = s.lessons.filter(l => l.subject === id), qs = bank.filter(q => q.subject === id);
+    const lDone = ls.filter(l => done[l.id]).length, qDone = qs.filter(q => seen.has(q.id)).length;
+    return { name, ls, qs, lDone, qDone, value: pct(lDone + qDone, ls.length + qs.length) };
+  }).filter(x => x.ls.length + x.qs.length);
+  const acts = (db.activity[currentUser.id] || []).slice(0, 6);
+
+  return `
+  ${pageHead(`${hello}, ${esc(currentUser.name)}`, `Bạn đang học ${COURSES[course].name}.`, planBadge(currentUser))}
+  <div class="rounded-[14px] bg-navy dark:bg-card dark:border dark:border-line text-white p-6 sm:p-7 flex flex-wrap items-center justify-between gap-5">
+    ${next ? `<div><p class="text-goldlight font-medium">Bài tiếp theo</p><p class="text-xl sm:text-2xl font-bold mt-1">${esc(next.title)}</p>
+        <p class="text-white/75 mt-1">${esc(subjectName(course, next.subject))}, ${next.minutes} phút</p></div>
+      <button type="button" class="btn btn-gold" data-act="lesson" data-id="${esc(next.id)}">Học tiếp ${icon('arrow-right')}</button>`
+    : `<div><p class="text-xl sm:text-2xl font-bold">Bạn đã học hết các bài đang mở</p><p class="text-white/75 mt-1">Làm một lượt Practice để kiểm tra lại kiến thức nhé.</p></div>
+      <button type="button" class="btn btn-gold" data-act="tab" data-id="practice">Vào Practice ${icon('arrow-right')}</button>`}
+  </div>
+  <dl class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-5">
+    ${kpis.map(([l, v, ic]) => `<div class="card p-4 sm:p-5"><dt class="flex items-center gap-2 text-sm text-muted">${icon(ic, 'w-4 h-4 text-goldink shrink-0')}${l}</dt><dd class="text-2xl sm:text-3xl font-bold mt-2 tabular-nums">${v}</dd></div>`).join('')}
+  </dl>
+  <div class="grid lg:grid-cols-[1.35fr_1fr] gap-5 mt-5 items-start">
+    <section class="card p-5 sm:p-6">
+      <h2 class="font-bold text-lg mb-5">Tiến độ từng môn</h2>
+      ${rows.length ? `<div class="space-y-5">${rows.map(x => `<div>
+        <div class="flex justify-between gap-3 mb-1.5"><span class="font-medium">${esc(x.name)}</span><span class="font-semibold tabular-nums">${x.value}%</span></div>
+        <div class="bar" role="progressbar" aria-label="${esc(x.name)}" aria-valuenow="${x.value}" aria-valuemin="0" aria-valuemax="100"><span style="width:${x.value}%"></span></div>
+        <p class="text-sm text-muted mt-1.5">${[x.ls.length && `${x.lDone}/${x.ls.length} bài học`, x.qs.length && `${x.qDone}/${x.qs.length} câu hỏi đã làm`].filter(Boolean).join(', ')}</p>
+      </div>`).join('')}</div>` : '<p class="text-muted">Khóa học này chưa có nội dung.</p>'}
+    </section>
+    <section class="card p-5 sm:p-6">
+      <h2 class="font-bold text-lg mb-4">Hoạt động gần đây</h2>
+      ${acts.length ? `<ul class="space-y-4">${acts.map(a => `<li class="flex gap-3">${icon(a.icon, 'w-5 h-5 mt-0.5 text-goldink shrink-0')}<div class="min-w-0"><p>${esc(a.text)}</p><p class="text-sm text-muted">${fmtDateTime(a.ts)}</p></div></li>`).join('')}</ul>`
+      : '<p class="text-muted">Chưa có hoạt động nào. Hoàn thành một bài học hoặc làm vài câu, mục này sẽ ghi lại cho bạn.</p>'}
+    </section>
+  </div>`;
+}
+
+/* ---------- Tab 2: Study ---------- */
+function studyView(param) {
+  if (param) {
+    const lesson = db.lessons.find(l => l.id === param);
+    if (lesson) return lessonView(lesson);
+  }
+  const course = myCourse(), done = myDone(), pro = isPro(currentUser);
+  const lessons = db.lessons.filter(l => l.course === course);
+  const groups = Object.entries(COURSES[course].subjects).map(([id, name]) => [name, lessons.filter(l => l.subject === id)]).filter(g => g[1].length);
+  return `${pageHead('Study', `${lessons.length} bài học của ${COURSES[course].name}`)}
+  ${groups.length ? groups.map(([name, list]) => `
+    <section class="mb-8">
+      <h2 class="font-bold text-lg mb-3">${esc(name)}</h2>
+      <div class="card divide-y divide-line overflow-hidden">
+        ${list.map(l => {
+          const locked = l.tier === 'pro' && !pro;
+          return `<button type="button" class="w-full text-left flex items-center gap-4 px-4 sm:px-5 py-4 hover:bg-page" data-act="lesson" data-id="${esc(l.id)}">
+            ${icon(done[l.id] ? 'circle-check' : locked ? 'lock' : 'circle', `w-6 h-6 shrink-0 ${done[l.id] ? 'text-good' : 'text-muted'}`)}
+            <span class="flex-1 min-w-0"><span class="block font-semibold">${esc(l.title)}</span><span class="block text-sm text-muted">${l.minutes} phút${done[l.id] ? ', đã hoàn thành' : ''}</span></span>
+            ${tierTag(l.tier)}
+          </button>`; }).join('')}
+      </div>
+    </section>`).join('') : emptyBox('Chưa có bài học', 'Khóa học này chưa có bài nào. Hãy thử chọn khóa học khác ở thanh bên.')}`;
+}
+
+function lessonView(l) {
+  const back = `<button type="button" class="inline-flex items-center gap-2 text-muted hover:text-ink font-medium mb-5 py-1" data-act="tab" data-id="study">${icon('arrow-left', 'w-4 h-4')}Danh sách bài học</button>`;
+  const head = `<div class="flex flex-wrap items-center gap-2 mb-3">${tierTag(l.tier)}<span class="text-sm text-muted">${esc(subjectName(l.course, l.subject))}, ${l.minutes} phút</span></div>
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">${esc(l.title)}</h1>`;
+  if (l.tier === 'pro' && !isPro(currentUser)) {
+    return `<div class="max-w-3xl">${back}${head}
+      <div class="card mt-7 px-6 py-12 text-center">
+        <span class="inline-grid place-items-center w-14 h-14 rounded-full bg-tint text-goldink">${icon('lock', 'w-6 h-6')}</span>
+        <h2 class="text-xl font-bold mt-4">Bài này dành cho học viên Pro</h2>
+        <p class="text-muted mt-2 max-w-md mx-auto">Nâng cấp để đọc phần tóm tắt, công thức trọng tâm và ví dụ minh họa của bài này, cùng mọi bài PRO khác.</p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button type="button" class="btn btn-gold" data-act="tab" data-id="billing">${icon('crown')}Nâng cấp Pro</button>
+          <button type="button" class="btn btn-line" data-act="tab" data-id="study">Xem bài miễn phí</button>
+        </div>
+      </div></div>`;
+  }
+  const doneAt = myDone()[l.id];
+  const note = db.notes[currentUser.id]?.[l.id] || '';
+  const formulas = String(l.formulas || '').split('\n').map(x => x.trim()).filter(Boolean).map(line => {
+    const i = line.indexOf(':');
+    return i > 0 ? [line.slice(0, i).trim(), line.slice(i + 1).trim()] : ['', line];
+  });
+  const siblings = db.lessons.filter(x => x.course === l.course);
+  const next = siblings[siblings.findIndex(x => x.id === l.id) + 1];
+  return `<article class="max-w-3xl">${back}${head}
+    <section class="mt-6 text-[1.05rem] leading-relaxed">${richText(l.summary)}</section>
+    ${formulas.length ? `<section class="mt-8 rounded-[14px] bg-tint p-5 sm:p-6">
+      <h2 class="font-bold text-lg mb-3">Công thức và ý trọng tâm</h2>
+      <dl class="divide-y divide-line">${formulas.map(([k, v]) => `<div class="py-2.5 sm:grid sm:grid-cols-[13rem_1fr] sm:gap-4"><dt class="text-muted">${esc(k)}</dt><dd class="font-semibold">${esc(v)}</dd></div>`).join('')}</dl>
+    </section>` : ''}
+    ${l.example ? `<section class="mt-8"><h2 class="font-bold text-lg">Ví dụ minh họa</h2><div class="card p-5 sm:p-6 mt-3">${richText(l.example)}</div></section>` : ''}
+    <section class="mt-8">
+      <div class="flex items-baseline justify-between gap-3 mb-2"><label for="note" class="font-bold text-lg">Ghi chú cá nhân</label><span id="note-status" class="text-sm text-muted" aria-live="polite">Tự động lưu</span></div>
+      <textarea id="note" class="field min-h-[150px] leading-relaxed" data-input="note" data-id="${esc(l.id)}" placeholder="Viết lại ý chính theo cách của bạn…">${esc(note)}</textarea>
+    </section>
+    <div class="flex flex-wrap items-center gap-3 mt-7 pt-6 border-t border-line">
+      <button type="button" class="btn ${doneAt ? 'btn-line' : 'btn-primary'}" data-act="toggleDone" data-id="${esc(l.id)}">${icon(doneAt ? 'circle-check' : 'check')}${doneAt ? 'Đã hoàn thành, bấm để bỏ' : 'Đánh dấu đã hoàn thành'}</button>
+      ${next ? `<button type="button" class="btn btn-line" data-act="lesson" data-id="${esc(next.id)}">Bài sau: ${esc(next.title)} ${icon('arrow-right')}</button>` : ''}
+    </div>
+  </article>`;
+}
+
+/* ---------- Câu hỏi dùng chung ---------- */
+// Bản chụp câu hỏi: lịch sử vẫn xem lại được khi admin sửa hoặc xóa câu gốc
+const snapshot = q => ({ id: q.id, course: q.course, subject: q.subject, difficulty: q.difficulty, question: q.question, options: q.options.slice(), answer: q.answer, explanation: q.explanation, chosen: null, flag: false });
+
+function optionList(item, mode, act) {
+  const reveal = mode === 'review' || (mode === 'practice' && item.chosen !== null);
+  return `<div class="space-y-2.5">${item.options.map((o, i) => {
+    let cls = '', mark = '';
+    if (reveal) {
+      if (i === item.answer) { cls = 'ok'; mark = `<span class="ml-auto shrink-0 flex items-center gap-1 text-sm font-semibold text-good">${icon('check', 'w-4 h-4')}Đúng</span>`; }
+      else if (i === item.chosen) { cls = 'no'; mark = `<span class="ml-auto shrink-0 flex items-center gap-1 text-sm font-semibold text-bad">${icon('x', 'w-4 h-4')}Bạn chọn</span>`; }
+    } else if (i === item.chosen) cls = 'sel';
+    const inner = `<span class="key">${letter(i)}</span><span class="pt-0.5">${esc(o)}</span>${mark}`;
+    return reveal ? `<div class="opt ${cls}">${inner}</div>`
+      : `<button type="button" class="opt ${cls}" data-act="${act}" data-id="${i}" aria-pressed="${i === item.chosen}">${inner}</button>`;
+  }).join('')}</div>`;
+}
+const explanationBox = item => `<div class="mt-4 rounded-xl bg-tint px-5 py-4"><p class="font-bold">Giải thích</p>${richText(item.explanation) || '<p>Câu hỏi này chưa có giải thích.</p>'}</div>`;
+function bookmarkButton(id) {
+  const on = myBookmarks().includes(id);
+  return `<button type="button" class="btn btn-line btn-sm" data-act="bookmark" data-id="${esc(id)}" aria-pressed="${on}">${icon(on ? 'bookmark-check' : 'bookmark', on ? 'text-goldink' : '')}${on ? 'Đã bookmark' : 'Bookmark'}</button>`;
+}
+const questionMeta = item => `<div class="flex flex-wrap items-center gap-2"><span class="text-sm text-muted">${esc(subjectName(item.course, item.subject))}</span>${diffTag(item.difficulty)}</div>`;
+
+/* ---------- Tab 3: Practice ---------- */
+function startPractice(items) {
+  if (!items) {
+    const f = ui.practiceFilter, marks = myBookmarks();
+    let list = db.questions.filter(q => q.course === myCourse()
+      && (f.subject === 'all' || q.subject === f.subject)
+      && (f.difficulty === 'all' || q.difficulty === f.difficulty)
+      && (!f.bookmarked || marks.includes(q.id)));
+    if (f.shuffle) list = shuffled(list);
+    items = list.map(snapshot);
+  }
+  ui.practice = { attemptId: uid('p'), course: items[0]?.course || myCourse(), items, idx: 0, custom: false };
+}
+function practiceView() {
+  if (!ui.practice) startPractice();
+  const p = ui.practice, f = ui.practiceFilter, course = myCourse();
+  const bank = db.questions.filter(q => q.course === course);
+  const subjects = Object.entries(COURSES[course].subjects).filter(([id]) => bank.some(q => q.subject === id));
+  const item = p.items[p.idx];
+  const answered = p.items.filter(i => i.chosen !== null), right = answered.filter(i => i.chosen === i.answer).length;
+  const check = (key, label) => `<label class="inline-flex items-center gap-2.5 min-h-[44px] cursor-pointer font-medium text-[.94rem]"><input type="checkbox" class="w-5 h-5 accent-[#D99B26]" data-change="practiceFilter" data-id="${key}" ${f[key] ? 'checked' : ''}>${label}</label>`;
+  return `${pageHead('Practice', 'Chọn đáp án để xem kết quả và giải thích ngay.')}
+  ${p.custom ? `<div class="card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"><p class="font-semibold">${esc(p.custom)}: ${p.items.length} câu</p><button type="button" class="btn btn-line btn-sm" data-act="practiceReset">Về luyện tập thường</button></div>`
+  : `<div class="card p-4 sm:p-5 grid sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto_auto] gap-x-5 gap-y-3 items-end">
+    <div><label class="label" for="pf-s">Môn học</label><select id="pf-s" class="field" data-change="practiceFilter" data-id="subject"><option value="all">Tất cả môn</option>${subjects.map(([id, n]) => `<option value="${id}" ${f.subject === id ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div><label class="label" for="pf-d">Độ khó</label><select id="pf-d" class="field" data-change="practiceFilter" data-id="difficulty"><option value="all">Tất cả</option>${Object.entries(DIFFS).map(([id, n]) => `<option value="${id}" ${f.difficulty === id ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    ${check('bookmarked', 'Chỉ câu đã bookmark')}${check('shuffle', 'Xáo trộn câu hỏi')}
+  </div>`}
+  ${!item ? `<div class="mt-5">${emptyBox('Không có câu hỏi phù hợp', f.bookmarked ? 'Bạn chưa bookmark câu nào khớp với bộ lọc này.' : 'Hãy thử chọn môn hoặc độ khó khác.', '<button type="button" class="btn btn-line" data-act="practiceReset">Bỏ bộ lọc</button>')}</div>` : `
+  <div class="card mt-5 p-5 sm:p-7">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <p class="font-semibold tabular-nums">Câu ${p.idx + 1}/${p.items.length}<span class="text-muted font-normal ml-3">Đúng ${right}/${answered.length}</span></p>
+      ${bookmarkButton(item.id)}
+    </div>
+    <div class="bar mb-6"><span style="width:${pct(answered.length, p.items.length)}%"></span></div>
+    ${questionMeta(item)}
+    <h2 class="text-lg sm:text-xl font-semibold leading-relaxed mt-2 mb-5" style="text-wrap:pretty">${esc(item.question)}</h2>
+    ${optionList(item, 'practice', 'practiceAnswer')}
+    <div aria-live="polite">${item.chosen !== null ? `<p class="mt-5 font-bold text-lg ${item.chosen === item.answer ? 'text-good' : 'text-bad'}">${item.chosen === item.answer ? 'Chính xác!' : `Chưa đúng. Đáp án là ${letter(item.answer)}.`}</p>${explanationBox(item)}` : ''}</div>
+    <div class="flex flex-wrap items-center gap-3 mt-7">
+      <button type="button" class="btn btn-line" data-act="practiceMove" data-id="-1" ${p.idx === 0 ? 'disabled' : ''}>${icon('arrow-left')}Câu trước</button>
+      ${p.idx < p.items.length - 1 ? `<button type="button" class="btn ${item.chosen !== null ? 'btn-primary' : 'btn-line'}" data-act="practiceMove" data-id="1">Câu sau${icon('arrow-right')}</button>` : ''}
+      ${answered.length ? `<button type="button" class="btn ${answered.length === p.items.length ? 'btn-gold' : 'btn-line'} sm:ml-auto" data-act="practiceFinish">Kết thúc và xem kết quả</button>` : ''}
+    </div>
+  </div>`}`;
+}
+// Lưu ngay sau mỗi câu, nên thoát giữa chừng vẫn còn lịch sử
+function savePracticeAttempt() {
+  const p = ui.practice, items = p.items.filter(i => i.chosen !== null);
+  const rec = { id: p.attemptId, userId: currentUser.id, type: 'practice', course: p.course, ts: Date.now(), items: structuredClone(items), total: items.length, correct: items.filter(i => i.chosen === i.answer).length };
+  const at = db.attempts.findIndex(a => a.id === rec.id);
+  if (at >= 0) db.attempts[at] = rec; else db.attempts.push(rec);
+}
+
+/* ---------- Tab 4: Mock Exam ---------- */
+function mockView() {
+  const e = myExam();
+  if (!e) return mockSetupView();
+  const item = e.items[e.idx], answered = e.items.filter(i => i.chosen !== null).length;
+  return `
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+    <div><h1 class="text-2xl font-bold tracking-tight">Thi thử ${COURSES[e.course].name}</h1><p class="text-muted">Đã làm ${answered}/${e.items.length} câu</p></div>
+    <div class="flex items-center gap-3">
+      <span class="inline-flex items-center gap-2 text-2xl font-bold tabular-nums" role="timer" aria-label="Thời gian còn lại">${icon('timer', 'w-6 h-6 text-goldink')}<span data-timer>${clock(e.endAt - Date.now())}</span></span>
+      <button type="button" class="btn btn-gold" data-act="examSubmit">Nộp bài</button>
+    </div>
+  </div>
+  <div class="grid lg:grid-cols-[1fr_260px] gap-5 items-start">
+    <div class="card p-5 sm:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <p class="font-semibold tabular-nums">Câu ${e.idx + 1}/${e.items.length}</p>
+        <button type="button" class="btn btn-line btn-sm" data-act="examFlag" aria-pressed="${item.flag}">${icon('flag', item.flag ? 'text-bad' : '')}${item.flag ? 'Bỏ cờ' : 'Gắn cờ xem lại'}</button>
+      </div>
+      <h2 class="text-lg sm:text-xl font-semibold leading-relaxed mb-5" style="text-wrap:pretty">${esc(item.question)}</h2>
+      ${optionList(item, 'exam', 'examAnswer')}
+      <div class="flex justify-between gap-3 mt-7">
+        <button type="button" class="btn btn-line" data-act="examMove" data-id="-1" ${e.idx === 0 ? 'disabled' : ''}>${icon('arrow-left')}Câu trước</button>
+        <button type="button" class="btn btn-primary" data-act="examMove" data-id="1" ${e.idx === e.items.length - 1 ? 'disabled' : ''}>Câu sau${icon('arrow-right')}</button>
+      </div>
+    </div>
+    <div class="card p-5">
+      <h2 class="font-bold mb-4">Danh sách câu</h2>
+      <div class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-5 gap-2.5">
+        ${e.items.map((it, i) => `<button type="button" class="qnum ${it.chosen !== null ? 'done' : ''} ${it.flag ? 'flag' : ''} ${i === e.idx ? 'cur' : ''}" data-act="examGo" data-id="${i}" aria-label="Câu ${i + 1}, ${it.chosen !== null ? 'đã làm' : 'chưa làm'}${it.flag ? ', đã gắn cờ' : ''}">${i + 1}</button>`).join('')}
+      </div>
+      <ul class="mt-5 space-y-2 text-sm text-muted">
+        <li class="flex items-center gap-2.5"><span class="w-4 h-4 rounded" style="background:rgb(var(--primary))"></span>Đã làm</li>
+        <li class="flex items-center gap-2.5"><span class="w-4 h-4 rounded border border-muted"></span>Chưa làm</li>
+        <li class="flex items-center gap-2.5"><span class="w-4 h-4 rounded-full bg-bad"></span>Đang gắn cờ</li>
+      </ul>
+    </div>
+  </div>`;
+}
+function mockSetupView() {
+  const course = myCourse(), bank = db.questions.filter(q => q.course === course).length;
+  const last = myAttempts().find(a => a.type === 'mock' && a.course === course);
+  return `${pageHead('Mock Exam', `Thi thử ${COURSES[course].name} có tính giờ.`)}
+  ${bank ? `<div class="card p-5 sm:p-7 max-w-2xl">
+    <fieldset><legend class="font-bold text-lg mb-4">Chọn thời gian thi</legend>
+      <div class="grid grid-cols-3 gap-3">${[15, 30, 60].map(m => `
+        <button type="button" class="rounded-xl border-2 px-2 py-5 text-center ${ui.examMinutes === m ? 'border-gold bg-tint' : 'border-line hover:border-muted'}" data-act="examMinutes" data-id="${m}" aria-pressed="${ui.examMinutes === m}">
+          <span class="block text-2xl sm:text-3xl font-bold">${m}</span><span class="block text-sm text-muted">phút</span><span class="block text-sm font-medium mt-2">${Math.min(bank, EXAM_SIZES[m])} câu</span></button>`).join('')}</div>
+    </fieldset>
+    ${bank < EXAM_SIZES[ui.examMinutes] ? `<p class="text-sm text-muted mt-4">Ngân hàng câu hỏi của khóa này đang có ${bank} câu, nên đề sẽ dùng tất cả.</p>` : ''}
+    <ul class="mt-6 space-y-2.5 text-muted">
+      <li class="flex gap-2.5">${icon('check', 'w-5 h-5 mt-0.5 text-goldink shrink-0')}Câu hỏi được xáo trộn. Đáp án chỉ hiện sau khi nộp.</li>
+      <li class="flex gap-2.5">${icon('check', 'w-5 h-5 mt-0.5 text-goldink shrink-0')}Hết giờ, bài tự động được nộp.</li>
+      <li class="flex gap-2.5">${icon('check', 'w-5 h-5 mt-0.5 text-goldink shrink-0')}Tải lại trang vẫn giữ bài làm, nhưng đồng hồ không dừng.</li>
+    </ul>
+    <button type="button" class="btn btn-primary mt-7 w-full sm:w-auto px-8" data-act="examStart">Bắt đầu thi ${ui.examMinutes} phút</button>
+  </div>
+  ${last ? `<p class="mt-5 text-muted">Lần thi gần nhất: <strong class="text-ink">${last.correct}/${last.total}</strong> câu đúng, ngày ${fmtDate(last.ts)}. <button type="button" class="font-semibold text-goldink underline underline-offset-2 py-1" data-act="result" data-id="${esc(last.id)}">Xem lại</button></p>` : ''}`
+  : emptyBox('Chưa có câu hỏi để thi', 'Khóa học này chưa có câu hỏi nào trong ngân hàng.')}`;
+}
+function submitExam(auto) {
+  const e = myExam();
+  if (!e) return;
+  const rec = { id: e.id, userId: currentUser.id, type: 'mock', course: e.course, ts: Math.min(Date.now(), e.endAt), minutes: e.minutes, used: Math.min(Date.now(), e.endAt) - e.startAt, items: e.items, total: e.items.length, correct: e.items.filter(i => i.chosen === i.answer).length };
+  db.attempts.push(rec);
+  delete db.exams[currentUser.id];
+  logActivity('timer', `Thi thử ${COURSES[e.course].name}: đúng ${rec.correct}/${rec.total} câu`);
+  saveDB();
+  ui.resultFilter = 'all';
+  closeModal();
+  go('result', rec.id);
+  toast(auto ? 'Đã hết giờ. Bài thi được nộp tự động.' : 'Đã nộp bài.');
+}
+function checkExamTime() {
+  const e = myExam();
+  if (!e) return;
+  const left = e.endAt - Date.now();
+  if (left <= 0) { submitExam(true); return; }
+  document.querySelectorAll('[data-timer]').forEach(el => { el.textContent = clock(left); el.classList.toggle('text-bad', left < 60000 && !el.classList.contains('tag')); });
+}
+
+/* ---------- Kết quả ---------- */
+function resultView(id) {
+  const a = db.attempts.find(x => x.id === id && x.userId === currentUser.id);
+  if (!a) return emptyBox('Không tìm thấy bài làm', 'Bài làm này không tồn tại hoặc thuộc về tài khoản khác.', '<button type="button" class="btn btn-line" data-act="tab" data-id="history">Về Lịch sử</button>');
+  const wrong = a.items.filter(i => i.chosen !== i.answer), flagged = a.items.filter(i => i.flag);
+  const blank = a.items.filter(i => i.chosen === null).length;
+  const sets = { all: ['Tất cả', a.items], right: ['Câu đúng', a.items.filter(i => i.chosen === i.answer)], wrong: ['Câu sai', wrong], flag: ['Đã gắn cờ', flagged] };
+  const list = sets[ui.resultFilter][1], p = pct(a.correct, a.total);
+  return `
+  <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mb-1.5">Kết quả ${a.type === 'mock' ? 'thi thử' : 'luyện tập'}</h1>
+  <p class="text-muted mb-6">${COURSES[a.course].name}, ${fmtDateTime(a.ts)}${a.type === 'mock' ? `, làm trong ${clock(a.used)} trên ${a.minutes} phút` : ''}</p>
+  <div class="card p-5 sm:p-7 flex flex-wrap items-center gap-x-12 gap-y-6">
+    <div><p class="text-sm text-muted">Điểm số</p><p class="text-5xl font-bold tabular-nums mt-1">${a.correct}<span class="text-2xl text-muted font-semibold">/${a.total}</span></p></div>
+    <div><p class="text-sm text-muted">Chính xác</p><p class="text-5xl font-bold tabular-nums mt-1">${p}%</p></div>
+    <div class="flex-1 min-w-[220px]"><div class="bar"><span style="width:${p}%"></span></div>
+      <p class="text-muted mt-3">${a.correct} câu đúng, ${wrong.length - blank} câu sai${blank ? `, ${blank} câu bỏ trống` : ''}</p></div>
+  </div>
+  <div class="flex flex-wrap gap-3 mt-5">
+    ${wrong.length ? `<button type="button" class="btn btn-gold" data-act="redoWrong" data-id="${esc(a.id)}">${icon('rotate-ccw')}Làm lại các câu sai (${wrong.length})</button>` : ''}
+    <button type="button" class="btn btn-line" data-act="tab" data-id="${a.type === 'mock' ? 'mock' : 'practice'}">${a.type === 'mock' ? 'Thi lượt mới' : 'Luyện tiếp'}</button>
+    <button type="button" class="btn btn-line" data-act="tab" data-id="history">Xem lịch sử</button>
+  </div>
+  <div class="flex flex-wrap gap-2 mt-9 mb-4" role="group" aria-label="Lọc câu hỏi">
+    ${Object.entries(sets).map(([k, [n, l]]) => `<button type="button" class="btn btn-sm ${ui.resultFilter === k ? 'btn-primary' : 'btn-line'}" data-act="resultFilter" data-id="${k}" aria-pressed="${ui.resultFilter === k}">${n} (${l.length})</button>`).join('')}
+  </div>
+  ${list.length ? `<div class="space-y-4">${list.map(it => `
+    <div class="card p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1"><span class="font-bold">Câu ${a.items.indexOf(it) + 1}</span>
+          ${it.chosen === null ? '<span class="tag border border-bad text-bad">Bỏ trống</span>' : ''}
+          ${it.flag ? `<span class="tag border border-line text-bad">${icon('flag')}Gắn cờ</span>` : ''}${questionMeta(it)}</div>
+        ${bookmarkButton(it.id)}
+      </div>
+      <p class="font-semibold text-[1.05rem] mb-4">${esc(it.question)}</p>
+      ${optionList(it, 'review')}${explanationBox(it)}
+    </div>`).join('')}</div>` : '<p class="text-muted py-6">Không có câu nào trong nhóm này.</p>'}`;
+}
+
+/* ---------- Tab 5: Lịch sử & Đánh dấu ---------- */
+function historyView() {
+  const list = myAttempts();
+  const marks = myBookmarks().map(id => db.questions.find(q => q.id === id)).filter(Boolean);
+  return `${pageHead('Lịch sử & Đánh dấu', 'Gồm cả CFA Level I và ACCA AA (F8).')}
+  <section>
+    <h2 class="font-bold text-lg mb-3">Các lần làm bài</h2>
+    ${list.length ? `<div class="card overflow-x-auto"><table class="w-full text-[.94rem] min-w-[620px]">
+      <thead><tr class="text-left text-sm text-muted border-b border-line"><th class="px-5 py-3 font-medium">Thời gian</th><th class="px-3 py-3 font-medium">Hình thức</th><th class="px-3 py-3 font-medium">Khóa học</th><th class="px-3 py-3 font-medium text-right">Đúng</th><th class="px-3 py-3 font-medium text-right">Chính xác</th><th class="px-5 py-3"><span class="sr-only">Thao tác</span></th></tr></thead>
+      <tbody class="divide-y divide-line">${list.map(a => `<tr>
+        <td class="px-5 py-2.5 tabular-nums">${fmtDateTime(a.ts)}</td><td class="px-3 py-2.5 font-medium">${a.type === 'mock' ? `Mock Exam ${a.minutes} phút` : 'Practice'}</td><td class="px-3 py-2.5">${COURSES[a.course].name}</td>
+        <td class="px-3 py-2.5 text-right tabular-nums">${a.correct}/${a.total}</td><td class="px-3 py-2.5 text-right font-semibold tabular-nums">${pct(a.correct, a.total)}%</td>
+        <td class="px-5 py-2.5 text-right"><button type="button" class="btn btn-line btn-sm" data-act="result" data-id="${esc(a.id)}">Xem lại</button></td></tr>`).join('')}</tbody></table></div>`
+    : emptyBox('Bạn chưa làm bài nào', 'Mỗi lượt Practice và Mock Exam sẽ được ghi lại tại đây.', '<button type="button" class="btn btn-primary" data-act="tab" data-id="practice">Làm thử vài câu</button>')}
+  </section>
+  <section class="mt-10">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3"><h2 class="font-bold text-lg">Câu hỏi đã bookmark (${marks.length})</h2>
+      ${marks.length ? `<button type="button" class="btn btn-line btn-sm" data-act="practiceBookmarks">${icon('pencil-line')}Luyện các câu này</button>` : ''}</div>
+    ${marks.length ? `<div class="card divide-y divide-line">${marks.map(q => `
+      <details class="group px-5 py-4"><summary class="cursor-pointer list-none flex items-start gap-3">
+          <span class="flex-1"><span class="block font-semibold">${esc(q.question)}</span><span class="block text-sm text-muted mt-1">${COURSES[q.course].name}, ${esc(subjectName(q.course, q.subject))}, ${DIFFS[q.difficulty]}</span></span>
+          ${icon('chevron-down', 'w-5 h-5 mt-0.5 shrink-0 text-muted group-open:rotate-180')}</summary>
+        <div class="pt-4">${optionList({ ...q, chosen: null }, 'review')}${explanationBox(q)}<div class="mt-4">${bookmarkButton(q.id)}</div></div></details>`).join('')}</div>`
+    : emptyBox('Chưa có câu nào được bookmark', 'Khi gặp câu khó trong Practice, bấm Bookmark để ôn lại sau.')}
+  </section>`;
+}
+
+/* ---------- Tab 6: Gói học & Thanh toán ---------- */
+const REQ_STATUS = { pending: ['Chờ duyệt', 'text-goldink'], approved: ['Đã duyệt', 'text-good'], rejected: ['Bị từ chối', 'text-bad'], cancelled: ['Đã hủy', 'text-muted'] };
+const myPending = () => db.requests.find(r => r.userId === currentUser.id && r.status === 'pending');
+
+function billingView() {
+  const pro = isPro(currentUser), admin = currentUser.role === 'admin', pend = myPending();
+  const mine = db.requests.filter(r => r.userId === currentUser.id).sort((a, b) => b.ts - a.ts);
+  return `${pageHead('Gói học & Thanh toán')}
+  <div class="card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+    <div><p class="text-sm text-muted">Gói hiện tại</p><p class="text-2xl font-bold mt-0.5">${admin ? 'Quản trị viên' : pro ? 'Pro' : 'Dùng thử'}</p>
+      <p class="text-muted mt-1">${admin ? 'Tài khoản này xem được mọi nội dung.' : pro ? `Hiệu lực đến hết ngày ${fmtDate(currentUser.proUntil)}. Mua thêm sẽ được cộng nối tiếp.` : 'Bạn đang xem được các bài học FREE.'}</p></div>${planBadge(currentUser)}
+  </div>
+  ${pend ? `<div class="mt-4 rounded-[14px] border border-gold bg-tint p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+    <div><p class="font-bold">Yêu cầu ${esc(pend.id)} đang chờ duyệt</p><p class="text-muted mt-1">${PLANS[pend.plan].name}, ${money(pend.amount)}, gửi lúc ${fmtDateTime(pend.ts)}.</p></div>
+    <button type="button" class="btn btn-line btn-sm" data-act="cancelRequest" data-id="${esc(pend.id)}">Hủy yêu cầu</button></div>` : ''}
+  <h2 class="font-bold text-lg mt-9 mb-4">Chọn gói</h2>
+  ${pricingCards()}
+  ${mine.length ? `<h2 class="font-bold text-lg mt-10 mb-3">Yêu cầu nâng cấp của bạn</h2>
+  <div class="card divide-y divide-line">${mine.map(r => `<div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1"><span class="font-semibold">${esc(r.id)}</span><span>${PLANS[r.plan].name}</span><span class="tabular-nums">${money(r.amount)}</span><span class="text-muted text-sm">${fmtDateTime(r.ts)}</span><span class="font-semibold ${REQ_STATUS[r.status][1]}">${REQ_STATUS[r.status][0]}</span></div>`).join('')}</div>` : ''}`;
+}
+function openPayment(plan) {
+  if (currentUser.role === 'admin') { toast('Tài khoản quản trị đã xem được mọi nội dung.'); return; }
+  if (myPending()) { go('billing'); toast('Bạn đang có một yêu cầu chờ duyệt.'); return; }
+  const code = 'PASSM' + Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+  ui.pay = { plan, code, method: 'bank', amount: db.config[plan] };
+  drawPayment();
+}
+function drawPayment() {
+  const p = ui.pay, c = db.config, bank = p.method === 'bank';
+  const rows = (bank ? [['Ngân hàng', c.bankName], ['Số tài khoản', c.bankAccount, 1], ['Chủ tài khoản', c.bankOwner]] : [['Số MoMo', c.momoPhone, 1], ['Tên người nhận', c.momoOwner]])
+    .concat([['Số tiền', money(p.amount), String(p.amount)], ['Nội dung', p.code, 1]]);
+  openModal(`${modalHead('Thanh toán ' + PLANS[p.plan].name)}
+    <div class="px-5 sm:px-6 pb-6 pt-4">
+      ${c.isSample ? `<div class="mb-4 rounded-xl border border-bad text-bad px-4 py-3 text-sm font-medium">Thông tin nhận tiền đang là dữ liệu mẫu. Vui lòng không chuyển tiền thật.</div>` : ''}
+      <div class="grid grid-cols-2 gap-2" role="group" aria-label="Cách thanh toán">
+        ${[['bank', 'Ngân hàng', 'landmark'], ['momo', 'MoMo', 'smartphone']].map(([id, n, ic]) => `<button type="button" class="btn ${p.method === id ? 'btn-primary' : 'btn-line'}" data-act="payMethod" data-id="${id}" aria-pressed="${p.method === id}">${icon(ic)}${n}</button>`).join('')}
+      </div>
+      <dl class="mt-4 rounded-xl border border-line divide-y divide-line">
+        ${rows.map(([k, v, copy]) => `<div class="flex items-center gap-3 px-4 min-h-[54px] py-1.5"><dt class="text-sm text-muted w-28 shrink-0">${k}</dt><dd class="font-semibold flex-1 min-w-0 break-words">${esc(v)}</dd>${copy ? `<button type="button" class="btn btn-line btn-icon" data-act="copy" data-id="${esc(copy === 1 ? v : copy)}" aria-label="Sao chép ${k.toLowerCase()}">${icon('copy')}</button>` : ''}</div>`).join('')}
+      </dl>
+      <p class="text-sm text-muted mt-3">Mã đơn hàng của bạn là <strong class="text-ink">${p.code}</strong>. Hãy ghi đúng mã này trong nội dung chuyển khoản để được duyệt nhanh.</p>
+      <button type="button" class="btn btn-gold w-full mt-5" data-act="sendRequest">Tôi đã chuyển khoản - Gửi yêu cầu duyệt</button>
+    </div>`, 480);
+}
+
+/* ============================================================
+ * 7. QUẢN TRỊ (chỉ role admin)
+ * ============================================================ */
+const ADMIN_TABS = [['questions', 'Ngân hàng câu hỏi'], ['lessons', 'Bài học'], ['students', 'Học viên & Duyệt phí'], ['settings', 'Giá & Thanh toán']];
+
+function adminView(param) {
+  if (!currentUser || currentUser.role !== 'admin') return '';
+  const sub = ADMIN_TABS.some(t => t[0] === param) ? param : 'questions';
+  const pending = db.requests.filter(r => r.status === 'pending').length;
+  const body = { questions: adminQuestions, lessons: adminLessons, students: adminStudents, settings: adminSettings }[sub];
+  return `${pageHead('Quản trị')}
+  <div class="flex gap-1 overflow-x-auto border-b border-line mb-6">
+    ${ADMIN_TABS.map(([id, n]) => `<button type="button" class="px-4 min-h-[46px] whitespace-nowrap font-semibold border-b-[3px] ${sub === id ? 'border-gold text-ink' : 'border-transparent text-muted hover:text-ink'}" data-act="adminTab" data-id="${id}" ${sub === id ? 'aria-current="page"' : ''}>${n}${id === 'students' && pending ? ` (${pending})` : ''}</button>`).join('')}
+  </div>${body()}`;
+}
+
+/* ---------- Câu hỏi ---------- */
+function adminQuestions() {
+  return `
+  <div class="flex flex-wrap gap-3 mb-4">
+    <button type="button" class="btn btn-primary" data-act="editQuestion">${icon('plus')}Thêm câu hỏi</button>
+    <button type="button" class="btn btn-line" data-act="openImport">${icon('upload')}Nhập JSON/CSV</button>
+    <button type="button" class="btn btn-line" data-act="exportQuestions">${icon('download')}Xuất JSON</button>
+  </div>
+  <div class="grid sm:grid-cols-[1fr_220px] gap-3 mb-4">
+    <input class="field" type="search" data-input="adminSearch" value="${esc(ui.adminSearch)}" placeholder="Tìm theo nội dung, đáp án hoặc mã câu" aria-label="Tìm câu hỏi">
+    <select class="field" data-change="adminCourse" aria-label="Lọc theo khóa học"><option value="all">Tất cả khóa học</option>${Object.entries(COURSES).map(([id, c]) => `<option value="${id}" ${ui.adminCourse === id ? 'selected' : ''}>${c.name}</option>`).join('')}</select>
+  </div>
+  <div id="q-list">${adminQuestionList()}</div>`;
+}
+function adminQuestionList() {
+  const kw = ui.adminSearch.trim().toLowerCase();
+  const list = db.questions.filter(q => (ui.adminCourse === 'all' || q.course === ui.adminCourse) && (!kw || [q.id, q.question, ...q.options].join(' ').toLowerCase().includes(kw)));
+  if (!list.length) return emptyBox('Không có câu hỏi nào', db.questions.length ? 'Thử từ khóa hoặc khóa học khác.' : 'Thêm câu hỏi đầu tiên hoặc nhập hàng loạt từ file.');
+  const shown = list.slice(0, ui.adminLimit);
+  return `<p class="text-sm text-muted mb-2">${list.length} câu hỏi</p>
+  <div class="card divide-y divide-line">${shown.map(q => `
+    <div class="px-4 sm:px-5 py-4 flex items-start gap-3">
+      <div class="flex-1 min-w-0"><p class="font-medium">${esc(q.question)}</p>
+        <p class="text-sm text-muted mt-1">${COURSES[q.course].name}, ${esc(subjectName(q.course, q.subject))}, ${DIFFS[q.difficulty]}. Đáp án ${letter(q.answer)}: ${esc(q.options[q.answer])}</p></div>
+      <div class="flex gap-2 shrink-0">
+        <button type="button" class="btn btn-line btn-icon" data-act="editQuestion" data-id="${esc(q.id)}" aria-label="Sửa câu hỏi">${icon('pencil')}</button>
+        <button type="button" class="btn btn-danger btn-icon" data-act="deleteQuestion" data-id="${esc(q.id)}" aria-label="Xóa câu hỏi">${icon('trash-2')}</button></div>
+    </div>`).join('')}</div>
+  ${list.length > shown.length ? `<button type="button" class="btn btn-line mt-4" data-act="moreQuestions">Xem thêm ${Math.min(50, list.length - shown.length)} câu</button>` : ''}`;
+}
+const courseOptions = cur => Object.entries(COURSES).map(([id, c]) => `<option value="${id}" ${cur === id ? 'selected' : ''}>${c.name}</option>`).join('');
+const subjectOptions = (course, cur) => Object.entries(COURSES[course].subjects).map(([id, n]) => `<option value="${id}" ${cur === id ? 'selected' : ''}>${n}</option>`).join('');
+const formButtons = label => `<p class="text-bad text-sm font-medium hidden" data-error role="alert"></p>
+  <div class="flex justify-end gap-3 pt-2"><button type="button" class="btn btn-line" data-act="closeModal">Hủy</button><button class="btn btn-primary">${label}</button></div>`;
+
+function openQuestionForm(id) {
+  if (!currentUser || currentUser.role !== 'admin') return;
+  const q = db.questions.find(x => x.id === id) || { id: '', course: myCourse(), subject: '', difficulty: 'medium', question: '', options: [], answer: 0, explanation: '' };
+  const count = Math.max(4, q.options.length);
+  openModal(`${modalHead(q.id ? 'Sửa câu hỏi' : 'Thêm câu hỏi')}
+    <form data-submit="question" data-id="${esc(q.id)}" class="px-5 sm:px-6 pb-6 pt-4 space-y-4" novalidate>
+      <div class="grid sm:grid-cols-3 gap-3">
+        <div><label class="label" for="q-c">Khóa học</label><select class="field" id="q-c" name="course" data-change="formCourse">${courseOptions(q.course)}</select></div>
+        <div><label class="label" for="q-s">Môn học</label><select class="field" id="q-s" name="subject">${subjectOptions(q.course, q.subject)}</select></div>
+        <div><label class="label" for="q-d">Độ khó</label><select class="field" id="q-d" name="difficulty">${Object.entries(DIFFS).map(([k, n]) => `<option value="${k}" ${q.difficulty === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      </div>
+      <div><label class="label" for="q-q">Câu hỏi</label><textarea class="field min-h-[96px]" id="q-q" name="question">${esc(q.question)}</textarea></div>
+      <fieldset><legend class="label">Phương án, chọn nút tròn ở đáp án đúng</legend>
+        <div class="space-y-2">${Array.from({ length: count }, (_, i) => `<div class="flex items-center gap-3"><input type="radio" class="w-5 h-5 accent-[#D99B26] shrink-0" name="answer" value="${i}" ${q.answer === i ? 'checked' : ''} aria-label="Phương án ${letter(i)} là đáp án đúng"><span class="font-bold w-4">${letter(i)}</span><input class="field" name="opt${i}" value="${esc(q.options[i] || '')}" aria-label="Nội dung phương án ${letter(i)}"></div>`).join('')}</div>
+        <p class="text-sm text-muted mt-2">Cần ít nhất 2 phương án. Để trống các ô cuối nếu không dùng.</p></fieldset>
+      <div><label class="label" for="q-e">Giải thích</label><textarea class="field min-h-[110px]" id="q-e" name="explanation">${esc(q.explanation)}</textarea></div>
+      ${formButtons(q.id ? 'Lưu thay đổi' : 'Thêm câu hỏi')}
+    </form>`, 680);
+}
+
+/* ---------- Nhập hàng loạt ---------- */
+const IMPORT_JSON = `[
+  {
+    "course": "cfa",
+    "subject": "quant",
+    "difficulty": "easy",
+    "question": "Nội dung câu hỏi?",
+    "options": ["Phương án A", "Phương án B", "Phương án C"],
+    "answer": "B",
+    "explanation": "Vì sao B đúng."
+  }
+]`;
+const IMPORT_CSV = `course,subject,difficulty,question,optionA,optionB,optionC,optionD,answer,explanation
+acca,risk,medium,"Nội dung câu hỏi?","Phương án A","Phương án B","Phương án C","Phương án D",C,"Vì sao C đúng."`;
+
+function openImport() {
+  if (!currentUser || currentUser.role !== 'admin') return;
+  openModal(`${modalHead('Nhập câu hỏi hàng loạt')}
+    <form data-submit="import" class="px-5 sm:px-6 pb-6 pt-3 space-y-4" novalidate>
+      <p class="text-muted">Chọn file .json hoặc .csv, hoặc dán nội dung vào ô bên dưới. Câu có mã (id) đã tồn tại sẽ được cập nhật.</p>
+      <div><label class="label" for="im-f">Chọn file</label><input id="im-f" type="file" accept=".json,.csv,.txt,application/json,text/csv" class="field" data-change="importFile"></div>
+      <div><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><label class="label !mb-0" for="im-t">Nội dung</label>
+        <span class="flex gap-2"><button type="button" class="btn btn-line btn-sm" data-act="importSample" data-id="json">Mẫu JSON</button><button type="button" class="btn btn-line btn-sm" data-act="importSample" data-id="csv">Mẫu CSV</button></span></div>
+        <textarea id="im-t" name="text" class="field font-mono text-sm min-h-[220px]" spellcheck="false"></textarea></div>
+      <details class="text-sm"><summary class="cursor-pointer font-semibold py-1">Mã khóa học, môn học và độ khó hợp lệ</summary>
+        <div class="mt-2 text-muted space-y-1.5">${Object.entries(COURSES).map(([id, c]) => `<p><strong class="text-ink">${id}</strong>: ${Object.keys(c.subjects).join(', ')}</p>`).join('')}<p><strong class="text-ink">Độ khó</strong>: easy, medium, hard</p></div></details>
+      <div class="text-bad text-sm font-medium hidden whitespace-pre-line max-h-40 overflow-y-auto" data-error role="alert"></div>
+      <div class="flex justify-end gap-3"><button type="button" class="btn btn-line" data-act="closeModal">Hủy</button><button class="btn btn-primary">Nhập câu hỏi</button></div>
+    </form>`, 680);
+}
+function parseCSV(text) {
+  const first = text.split(/\r?\n/, 1)[0];
+  const sep = [',', ';', '\t'].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+  const rows = []; let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === sep) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const clean = rows.filter(r => r.some(x => x.trim()));
+  const head = (clean.shift() || []).map(h => h.trim().toLowerCase());
+  return clean.map(r => {
+    const o = {};
+    head.forEach((h, i) => { o[h] = (r[i] || '').trim(); });
+    o.options = ['a', 'b', 'c', 'd', 'e', 'f'].map(k => o['option' + k] || '');
+    return o;
+  });
+}
+function normalizeQuestion(raw) {
+  if (!raw || typeof raw !== 'object') return { error: 'không phải là một câu hỏi hợp lệ' };
+  const low = v => String(v ?? '').trim().toLowerCase();
+  const find = (map, value, name) => Object.keys(map).find(k => k === low(value) || low(name(map[k])) === low(value));
+  const course = find(COURSES, raw.course, c => c.name);
+  if (!course) return { error: `khóa học "${raw.course ?? ''}" không hợp lệ` };
+  const subject = find(COURSES[course].subjects, raw.subject, n => n);
+  if (!subject) return { error: `môn học "${raw.subject ?? ''}" không thuộc khóa ${course}` };
+  const difficulty = raw.difficulty ? find(DIFFS, raw.difficulty, n => n) : 'medium';
+  if (!difficulty) return { error: `độ khó "${raw.difficulty}" không hợp lệ` };
+  const question = String(raw.question ?? '').trim();
+  if (!question) return { error: 'thiếu nội dung câu hỏi' };
+  const options = (Array.isArray(raw.options) ? raw.options : []).map(o => String(o ?? '').trim());
+  while (options.length && !options[options.length - 1]) options.pop();
+  if (options.length < 2 || options.length > 6) return { error: 'cần từ 2 đến 6 phương án' };
+  if (options.includes('')) return { error: 'có phương án bị bỏ trống ở giữa' };
+  let answer = raw.answer;
+  if (typeof answer !== 'number') {
+    const a = String(answer ?? '').trim().toUpperCase();
+    answer = /^[A-F]$/.test(a) ? a.charCodeAt(0) - 65 : -1;
+  }
+  if (!Number.isInteger(answer) || answer < 0 || answer >= options.length) return { error: 'đáp án phải là chữ cái ứng với một phương án (A, B, C…)' };
+  return { value: { id: String(raw.id ?? '').trim() || uid('q'), course, subject, difficulty, question, options, answer, explanation: String(raw.explanation ?? '').trim() } };
+}
+function importQuestions(text) {
+  if (!currentUser || currentUser.role !== 'admin') return;
+  text = text.replace(/^\uFEFF/, '').trim();
+  if (!text) return { error: 'Bạn chưa chọn file hoặc dán nội dung.' };
+  let rows;
+  if (text[0] === '[' || text[0] === '{') {
+    try { const data = JSON.parse(text); rows = Array.isArray(data) ? data : data.questions || [data]; }
+    catch (e) { return { error: 'JSON không đúng cú pháp: ' + e.message }; }
+  } else rows = parseCSV(text);
+  if (!Array.isArray(rows) || !rows.length) return { error: 'Không tìm thấy câu hỏi nào trong nội dung.' };
+  const results = rows.map(normalizeQuestion);
+  const errors = results.map((r, i) => r.error && `Câu ${i + 1}: ${r.error}`).filter(Boolean);
+  if (errors.length) return { error: 'Chưa nhập câu nào. Hãy sửa các lỗi sau rồi thử lại:\n' + errors.join('\n') };
+  let added = 0, updated = 0;
+  results.forEach(({ value }) => {
+    const at = db.questions.findIndex(q => q.id === value.id);
+    if (at >= 0) { db.questions[at] = value; updated++; } else { db.questions.push(value); added++; }
+  });
+  ui.practice = null;
+  saveDB();
+  return { added, updated };
+}
+
+/* ---------- Bài học ---------- */
+function adminLessons() {
+  return `<button type="button" class="btn btn-primary mb-5" data-act="editLesson">${icon('plus')}Thêm bài học</button>
+  ${Object.entries(COURSES).map(([cid, c]) => {
+    const list = db.lessons.filter(l => l.course === cid);
+    return `<h2 class="font-bold text-lg mb-3">${c.name} (${list.length})</h2>
+    ${list.length ? `<div class="card divide-y divide-line mb-8">${list.map(l => `
+      <div class="px-4 sm:px-5 py-3.5 flex flex-wrap items-center gap-3">
+        <div class="flex-1 min-w-[200px]"><p class="font-semibold">${esc(l.title)}</p><p class="text-sm text-muted">${esc(subjectName(l.course, l.subject))}, ${l.minutes} phút</p></div>
+        ${tierTag(l.tier)}
+        <button type="button" class="btn btn-line btn-sm" data-act="toggleTier" data-id="${esc(l.id)}">Chuyển sang ${l.tier === 'pro' ? 'FREE' : 'PRO'}</button>
+        <button type="button" class="btn btn-line btn-icon" data-act="editLesson" data-id="${esc(l.id)}" aria-label="Sửa bài học">${icon('pencil')}</button>
+        <button type="button" class="btn btn-danger btn-icon" data-act="deleteLesson" data-id="${esc(l.id)}" aria-label="Xóa bài học">${icon('trash-2')}</button>
+      </div>`).join('')}</div>` : '<p class="text-muted mb-8">Chưa có bài học nào.</p>'}`;
+  }).join('')}`;
+}
+function openLessonForm(id) {
+  if (!currentUser || currentUser.role !== 'admin') return;
+  const l = db.lessons.find(x => x.id === id) || { id: '', course: myCourse(), subject: '', tier: 'free', minutes: 10, title: '', summary: '', formulas: '', example: '' };
+  const area = (name, label, hint, h) => `<div><label class="label" for="l-${name}">${label}</label><textarea class="field" style="min-height:${h}px" id="l-${name}" name="${name}">${esc(l[name])}</textarea><p class="text-sm text-muted mt-1">${hint}</p></div>`;
+  openModal(`${modalHead(l.id ? 'Sửa bài học' : 'Thêm bài học')}
+    <form data-submit="lesson" data-id="${esc(l.id)}" class="px-5 sm:px-6 pb-6 pt-4 space-y-4" novalidate>
+      <div><label class="label" for="l-t">Tên bài</label><input class="field" id="l-t" name="title" value="${esc(l.title)}"></div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div><label class="label" for="l-c">Khóa học</label><select class="field" id="l-c" name="course" data-change="formCourse">${courseOptions(l.course)}</select></div>
+        <div><label class="label" for="l-s">Môn học</label><select class="field" id="l-s" name="subject">${subjectOptions(l.course, l.subject)}</select></div>
+        <div><label class="label" for="l-r">Quyền xem</label><select class="field" id="l-r" name="tier"><option value="free" ${l.tier === 'free' ? 'selected' : ''}>FREE, mọi học viên</option><option value="pro" ${l.tier === 'pro' ? 'selected' : ''}>PRO, học viên trả phí</option></select></div>
+        <div><label class="label" for="l-m">Thời lượng (phút)</label><input class="field" id="l-m" name="minutes" type="number" min="1" max="600" value="${l.minutes}"></div>
+      </div>
+      ${area('summary', 'Tóm tắt', 'Dòng bắt đầu bằng "- " sẽ thành gạch đầu dòng.', 130)}
+      ${area('formulas', 'Công thức và ý trọng tâm', 'Mỗi dòng một mục, theo dạng Tên: nội dung.', 100)}
+      ${area('example', 'Ví dụ minh họa', 'Có thể để trống.', 100)}
+      ${formButtons(l.id ? 'Lưu thay đổi' : 'Thêm bài học')}
+    </form>`, 680);
+}
+
+/* ---------- Học viên ---------- */
+function adminStudents() {
+  const pend = db.requests.filter(r => r.status === 'pending').sort((a, b) => a.ts - b.ts);
+  const past = db.requests.filter(r => r.status !== 'pending').sort((a, b) => b.ts - a.ts).slice(0, 10);
+  const students = db.users.filter(u => u.role === 'student');
+  const who = id => db.users.find(u => u.id === id) || { name: 'Tài khoản đã xóa', email: '' };
+  return `
+  <h2 class="font-bold text-lg mb-3">Yêu cầu chờ duyệt (${pend.length})</h2>
+  ${pend.length ? `<div class="space-y-3">${pend.map(r => `<div class="rounded-[14px] border border-gold bg-card p-4 sm:p-5 flex flex-wrap items-center gap-4">
+      <div class="flex-1 min-w-[230px]"><p class="font-semibold">${esc(who(r.userId).name)} <span class="font-normal text-muted">${esc(who(r.userId).email)}</span></p>
+        <p class="mt-1">${PLANS[r.plan].name}, <strong>${money(r.amount)}</strong> qua ${r.method === 'bank' ? 'ngân hàng' : 'MoMo'}</p><p class="text-sm text-muted mt-1">Mã ${esc(r.id)}, gửi lúc ${fmtDateTime(r.ts)}</p></div>
+      <div class="flex gap-2"><button type="button" class="btn btn-line btn-sm" data-act="rejectRequest" data-id="${esc(r.id)}">Từ chối</button><button type="button" class="btn btn-gold btn-sm" data-act="approveRequest" data-id="${esc(r.id)}">${icon('check')}Duyệt lên Pro</button></div>
+    </div>`).join('')}</div>` : '<p class="text-muted">Không có yêu cầu nào đang chờ.</p>'}
+  <h2 class="font-bold text-lg mt-9 mb-3">Học viên (${students.length})</h2>
+  <div class="card divide-y divide-line">${students.map(u => {
+    const pro = isPro(u), n = db.attempts.filter(a => a.userId === u.id).reduce((s, a) => s + a.items.filter(i => i.chosen !== null).length, 0);
+    return `<div class="px-4 sm:px-5 py-4 flex flex-wrap items-center gap-3">
+      <div class="flex-1 min-w-[220px]"><p class="font-semibold flex items-center gap-2">${esc(u.name)} ${planBadge(u)}</p><p class="text-sm text-muted mt-0.5">${esc(u.email)}, đã làm ${n} câu${pro ? `, Pro đến ${fmtDate(u.proUntil)}` : ''}</p></div>
+      <div class="flex flex-wrap gap-2"><button type="button" class="btn btn-line btn-sm" data-act="grantPro" data-id="${esc(u.id)}" data-months="3">+ 3 tháng</button><button type="button" class="btn btn-line btn-sm" data-act="grantPro" data-id="${esc(u.id)}" data-months="12">+ 1 năm</button>${pro ? `<button type="button" class="btn btn-danger btn-sm" data-act="revokePro" data-id="${esc(u.id)}">Thu hồi Pro</button>` : ''}</div>
+    </div>`; }).join('')}</div>
+  ${past.length ? `<h2 class="font-bold text-lg mt-9 mb-3">Yêu cầu đã xử lý gần đây</h2><div class="card divide-y divide-line">${past.map(r => `<div class="px-5 py-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-1"><span class="font-semibold">${esc(r.id)}</span><span>${esc(who(r.userId).name)}</span><span>${PLANS[r.plan].name}</span><span class="tabular-nums">${money(r.amount)}</span><span class="font-semibold ${REQ_STATUS[r.status][1]}">${REQ_STATUS[r.status][0]}</span></div>`).join('')}</div>` : ''}`;
+}
+
+/* ---------- Cài đặt ---------- */
+function adminSettings() {
+  const c = db.config;
+  const input = (name, label, attrs = '') => `<div><label class="label" for="c-${name}">${label}</label><input class="field" id="c-${name}" name="${name}" value="${esc(c[name])}" ${attrs}></div>`;
+  return `<form data-submit="config" class="card p-5 sm:p-7 max-w-2xl space-y-7" novalidate>
+    ${c.isSample ? '<p class="rounded-xl border border-bad text-bad px-4 py-3 text-sm font-medium">Thông tin nhận tiền đang là dữ liệu mẫu. Hãy nhập tài khoản thật trước khi mở bán.</p>' : ''}
+    <fieldset><legend class="font-bold text-lg mb-3">Giá gói Pro (đồng)</legend><div class="grid sm:grid-cols-2 gap-4">${input('pro3', 'Pro 3 tháng', 'type="number" min="1000" step="1000"')}${input('pro12', 'Pro 1 năm', 'type="number" min="1000" step="1000"')}</div></fieldset>
+    <fieldset><legend class="font-bold text-lg mb-3">Tài khoản ngân hàng</legend><div class="grid sm:grid-cols-2 gap-4">${input('bankName', 'Tên ngân hàng')}${input('bankAccount', 'Số tài khoản', 'inputmode="numeric"')}<div class="sm:col-span-2">${input('bankOwner', 'Chủ tài khoản')}</div></div></fieldset>
+    <fieldset><legend class="font-bold text-lg mb-3">Ví MoMo</legend><div class="grid sm:grid-cols-2 gap-4">${input('momoPhone', 'Số điện thoại MoMo', 'inputmode="numeric"')}${input('momoOwner', 'Tên người nhận')}</div></fieldset>
+    <div><p class="text-bad text-sm font-medium hidden mb-3" data-error role="alert"></p><button class="btn btn-primary">Lưu cài đặt</button></div>
+  </form>`;
+}
+
+function setPro(user, months) {
+  user.proUntil = addMonths(Math.max(Date.now(), user.proUntil || 0), months);
+}
+
+/* ============================================================
+ * 8. XỬ LÝ SỰ KIỆN
+ * ============================================================ */
+const ACT = {
+  closeModal() { closeModal(); },
+  confirmOk() { const cb = confirmCallback; confirmCallback = null; closeModal(); if (cb) cb(); },
+  theme() {
+    const dark = document.documentElement.classList.toggle('dark');
+    store.set(THEME_KEY, dark ? 'dark' : 'light');
+  },
+  login() { ui.afterLogin = null; openAuth('login'); },
+  authMode(d) { openAuth(d.id); },
+  demoLogin(d) { if (!doLogin(d.id, d.pass)) toast('Tài khoản mẫu này không còn dùng được.'); },
+  logout() {
+    store.del(SESSION_KEY); currentUser = null; resetUi(); ui.drawer = false;
+    go('landing'); toast('Bạn đã đăng xuất.');
+  },
+  enter(d) { requireLogin(() => go(d.id)); },
+  scroll(d) {
+    if (ui.landingMenu) { ui.landingMenu = false; render(); }
+    $('#sec-' + d.id)?.scrollIntoView();
+  },
+  landingMenu() { ui.landingMenu = !ui.landingMenu; render(); },
+  faq(d, el) { const open = el.closest('.faq').classList.toggle('open'); el.setAttribute('aria-expanded', open); },
+  drawer() { ui.drawer = !ui.drawer; render(); },
+  tab(d) { if (d.id === 'practice' && ui.practice && ui.practice.finished) ui.practice = null; go(d.id); },
+  adminTab(d) { go('admin', d.id); },
+  copy(d) {
+    const done = () => toast('Đã sao chép.');
+    const legacy = () => {
+      const t = document.createElement('textarea'); t.value = d.id; $('#modal').appendChild(t); t.select();
+      const ok = document.execCommand('copy'); t.remove();
+      if (ok) done(); else toast('Trình duyệt không cho sao chép tự động. Hãy chọn và sao chép thủ công.');
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(d.id).then(done, legacy); else legacy();
+  },
+
+  /* Bài học */
+  lesson(d) { go('study', d.id); },
+  toggleDone(d) {
+    const l = db.lessons.find(x => x.id === d.id);
+    if (!l || (l.tier === 'pro' && !isPro(currentUser))) return;
+    const mine = db.completed[currentUser.id] = db.completed[currentUser.id] || {};
+    if (mine[l.id]) delete mine[l.id];
+    else { mine[l.id] = Date.now(); logActivity('book-open', `Hoàn thành bài “${l.title}”`); toast('Đã đánh dấu hoàn thành.'); }
+    saveDB(); render();
+  },
+
+  /* Practice */
+  bookmark(d) {
+    const list = db.bookmarks[currentUser.id] = db.bookmarks[currentUser.id] || [];
+    const at = list.indexOf(d.id);
+    if (at >= 0) list.splice(at, 1); else list.push(d.id);
+    saveDB(); render();
+    toast(at >= 0 ? 'Đã bỏ bookmark.' : 'Đã bookmark câu hỏi.');
+  },
+  practiceAnswer(d) {
+    const p = ui.practice, item = p.items[p.idx];
+    if (item.chosen !== null) return;
+    item.chosen = Number(d.id);
+    savePracticeAttempt(); markDay(); saveDB(); render();
+  },
+  practiceMove(d) { const p = ui.practice; p.idx = Math.min(p.items.length - 1, Math.max(0, p.idx + Number(d.id))); render(); },
+  practiceReset() { ui.practice = null; ui.practiceFilter = { subject: 'all', difficulty: 'all', bookmarked: false, shuffle: false }; render(); },
+  practiceFinish() {
+    const p = ui.practice, a = db.attempts.find(x => x.id === p.attemptId);
+    if (!a) return;
+    logActivity('pencil-line', `Luyện tập ${COURSES[a.course].name}: đúng ${a.correct}/${a.total} câu`);
+    saveDB(); ui.practice = null; ui.resultFilter = 'all'; go('result', a.id);
+  },
+  practiceBookmarks() {
+    const items = myBookmarks().map(id => db.questions.find(q => q.id === id)).filter(Boolean).map(snapshot);
+    // Tách theo khóa để thống kê không lẫn giữa CFA và ACCA
+    const inCourse = items.filter(i => i.course === myCourse()), list = inCourse.length ? inCourse : items.filter(i => i.course === items[0].course);
+    setCourse(list[0].course);
+    startPractice(list); ui.practice.custom = 'Câu đã bookmark, ' + COURSES[list[0].course].name; go('practice');
+  },
+  redoWrong(d) {
+    const a = db.attempts.find(x => x.id === d.id && x.userId === currentUser.id);
+    if (!a) return;
+    setCourse(a.course);
+    startPractice(a.items.filter(i => i.chosen !== i.answer).map(snapshot));
+    ui.practice.custom = 'Làm lại câu sai'; go('practice');
+  },
+
+  /* Thi thử */
+  examMinutes(d) { ui.examMinutes = Number(d.id); render(); },
+  examStart() {
+    if (myExam()) return;
+    const course = myCourse(), m = ui.examMinutes, now = Date.now();
+    const items = shuffled(db.questions.filter(q => q.course === course)).slice(0, EXAM_SIZES[m]).map(snapshot);
+    if (!items.length) return;
+    db.exams[currentUser.id] = { id: uid('m'), course, minutes: m, startAt: now, endAt: now + m * 60000, idx: 0, items };
+    saveDB(); go('mock');
+  },
+  examAnswer(d) { const e = myExam(); if (!e) return; e.items[e.idx].chosen = Number(d.id); saveDB(); render(); },
+  examFlag() { const e = myExam(); if (!e) return; const it = e.items[e.idx]; it.flag = !it.flag; saveDB(); render(); },
+  examMove(d) { const e = myExam(); if (!e) return; e.idx = Math.min(e.items.length - 1, Math.max(0, e.idx + Number(d.id))); saveDB(); render(); },
+  examGo(d) { const e = myExam(); if (!e) return; e.idx = Number(d.id); saveDB(); render(); },
+  examSubmit() {
+    const e = myExam(); if (!e) return;
+    const left = e.items.filter(i => i.chosen === null).length;
+    askConfirm({ title: 'Nộp bài thi?', body: left ? `Bạn còn ${left} câu chưa làm. Sau khi nộp, bạn không sửa được đáp án.` : 'Bạn đã làm hết các câu. Sau khi nộp, bạn không sửa được đáp án.', ok: 'Nộp bài' }, () => submitExam(false));
+  },
+  result(d) { ui.resultFilter = 'all'; go('result', d.id); },
+  resultFilter(d) { ui.resultFilter = d.id; render(); },
+
+  /* Nâng cấp */
+  choosePlan(d) {
+    if (d.id === 'free') { requireLogin(() => go('study')); return; }
+    requireLogin(() => {
+      if (route().view === 'app' && route().tab !== 'billing') go('billing');
+      openPayment(d.id);
+    });
+  },
+  payMethod(d) { ui.pay.method = d.id; drawPayment(); $(`#modal [data-act="payMethod"][data-id="${d.id}"]`)?.focus(); },
+  sendRequest() {
+    if (!ui.pay || myPending()) return;
+    db.requests.push({ id: ui.pay.code, userId: currentUser.id, plan: ui.pay.plan, amount: ui.pay.amount, method: ui.pay.method, ts: Date.now(), status: 'pending' });
+    ui.pay = null;
+    saveDB(); closeModal(); go('billing');
+    toast('Đã gửi yêu cầu. Quản trị viên sẽ đối chiếu và duyệt.');
+  },
+  cancelRequest(d) {
+    askConfirm({ title: 'Hủy yêu cầu này?', body: 'Nếu bạn đã chuyển khoản, hãy giữ yêu cầu để quản trị viên đối chiếu.', ok: 'Hủy yêu cầu', danger: true }, () => {
+      const r = db.requests.find(x => x.id === d.id && x.userId === currentUser.id && x.status === 'pending');
+      if (r) { r.status = 'cancelled'; saveDB(); render(); toast('Đã hủy yêu cầu.'); }
+    });
+  },
+
+  /* Quản trị: mọi hàm đều kiểm tra quyền */
+  editQuestion(d) { openQuestionForm(d.id); },
+  deleteQuestion(d) {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const q = db.questions.find(x => x.id === d.id); if (!q) return;
+    askConfirm({ title: 'Xóa câu hỏi?', body: `“${esc(q.question)}” sẽ bị xóa khỏi ngân hàng. Lịch sử làm bài cũ vẫn giữ nguyên.`, ok: 'Xóa câu hỏi', danger: true }, () => {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      db.questions = db.questions.filter(x => x.id !== q.id); ui.practice = null; saveDB(); render(); toast('Đã xóa câu hỏi.');
+    });
+  },
+  moreQuestions() { ui.adminLimit += 50; $('#q-list').innerHTML = adminQuestionList(); drawIcons(); },
+  openImport() { openImport(); },
+  importSample(d) { $('#im-t').value = d.id === 'json' ? IMPORT_JSON : IMPORT_CSV; },
+  exportQuestions() {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    download(`passm-cau-hoi-${dayKey()}.json`, JSON.stringify(db.questions, null, 2));
+    toast(`Đã xuất ${db.questions.length} câu hỏi.`);
+  },
+  editLesson(d) { openLessonForm(d.id); },
+  toggleTier(d) {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const l = db.lessons.find(x => x.id === d.id); if (!l) return;
+    l.tier = l.tier === 'pro' ? 'free' : 'pro'; saveDB(); render(); toast(`Bài học đã chuyển sang ${l.tier.toUpperCase()}.`);
+  },
+  deleteLesson(d) {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const l = db.lessons.find(x => x.id === d.id); if (!l) return;
+    askConfirm({ title: 'Xóa bài học?', body: `Bài “${esc(l.title)}” sẽ bị xóa và học viên không mở được ghi chú của bài này nữa.`, ok: 'Xóa bài học', danger: true }, () => {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      db.lessons = db.lessons.filter(x => x.id !== l.id); saveDB(); render(); toast('Đã xóa bài học.');
+    });
+  },
+  approveRequest(d) {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const r = db.requests.find(x => x.id === d.id && x.status === 'pending'), u = r && db.users.find(x => x.id === r.userId);
+    if (!u) return;
+    setPro(u, PLANS[r.plan].months); r.status = 'approved'; r.doneAt = Date.now();
+    saveDB(); render(); toast(`${u.name} đã lên Pro đến ${fmtDate(u.proUntil)}.`);
+  },
+  rejectRequest(d) {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    askConfirm({ title: 'Từ chối yêu cầu?', body: `Yêu cầu ${esc(d.id)} sẽ chuyển sang trạng thái bị từ chối. Học viên có thể gửi yêu cầu mới.`, ok: 'Từ chối', danger: true }, () => {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const r = db.requests.find(x => x.id === d.id && x.status === 'pending');
+      if (r) { r.status = 'rejected'; r.doneAt = Date.now(); saveDB(); render(); toast('Đã từ chối yêu cầu.'); }
+    });
+  },
+  grantPro(d) {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const u = db.users.find(x => x.id === d.id); if (!u) return;
+    setPro(u, Number(d.months)); saveDB(); render(); toast(`${u.name} có Pro đến ${fmtDate(u.proUntil)}.`);
+  },
+  revokePro(d) {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const u = db.users.find(x => x.id === d.id); if (!u) return;
+    askConfirm({ title: 'Thu hồi Pro?', body: `${esc(u.name)} sẽ trở về gói Dùng thử ngay lập tức.`, ok: 'Thu hồi Pro', danger: true }, () => {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const target = db.users.find(x => x.id === d.id);
+      if (target) { target.proUntil = null; saveDB(); render(); toast('Đã thu hồi Pro.'); }
+    });
+  }
+};
+
+function setCourse(course) {
+  if (!COURSES[course]) return;
+  const prefs = db.prefs[currentUser.id] = db.prefs[currentUser.id] || {};
+  prefs.course = course;
+  saveDB();
+}
+
+const CHANGE = {
+  course(el) {
+    setCourse(el.value);
+    ui.practice = null; ui.practiceFilter.subject = 'all'; ui.drawer = false;
+    const r = route();
+    if ((r.tab === 'study' && r.param) || r.tab === 'result') go(r.tab === 'study' ? 'study' : 'dashboard'); else render();
+  },
+  practiceFilter(el) {
+    ui.practiceFilter[el.dataset.id] = el.type === 'checkbox' ? el.checked : el.value;
+    ui.practice = null; render();
+    $(`[data-change="practiceFilter"][data-id="${el.dataset.id}"]`)?.focus();
+  },
+  adminCourse(el) { ui.adminCourse = el.value; ui.adminLimit = 50; $('#q-list').innerHTML = adminQuestionList(); drawIcons(); },
+  formCourse(el) { el.form.elements.subject.innerHTML = subjectOptions(el.value, ''); },
+  importFile(el) {
+    const file = el.files[0]; if (!file) return;
+    file.text().then(t => { $('#im-t').value = t; }, () => toast('Không đọc được file này.'));
+  }
+};
+
+const INPUT = {
+  note(el) {
+    const mine = db.notes[currentUser.id] = db.notes[currentUser.id] || {};
+    if (el.value) mine[el.dataset.id] = el.value; else delete mine[el.dataset.id];
+    saveDB();
+    $('#note-status').textContent = 'Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  },
+  adminSearch(el) { ui.adminSearch = el.value; ui.adminLimit = 50; $('#q-list').innerHTML = adminQuestionList(); drawIcons(); }
+};
+
+const SUBMIT = {
+  login(f, form) { if (!doLogin(f.email, f.password)) formError(form, 'Email hoặc mật khẩu chưa đúng.'); },
+  register(f, form) {
+    const name = f.name.trim(), email = f.email.trim().toLowerCase();
+    if (!name) return formError(form, 'Hãy nhập họ và tên.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return formError(form, 'Email chưa đúng định dạng.');
+    if (f.password.length < 6) return formError(form, 'Mật khẩu cần ít nhất 6 ký tự.');
+    if (db.users.some(u => u.email === email)) return formError(form, 'Email này đã có tài khoản. Hãy đăng nhập.');
+    const user = { id: uid('u'), name, email, password: f.password, role: 'student', proUntil: null, createdAt: Date.now() };
+    db.users.push(user); saveDB(); startSession(user);
+  },
+  question(f, form) {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const options = Object.keys(f).filter(k => /^opt\d$/.test(k)).sort().map(k => f[k]);
+    const res = normalizeQuestion({ id: form.dataset.id, course: f.course, subject: f.subject, difficulty: f.difficulty, question: f.question, options, answer: Number(f.answer), explanation: f.explanation });
+    if (res.error) return formError(form, 'Chưa lưu được: ' + res.error + '.');
+    const at = db.questions.findIndex(q => q.id === res.value.id);
+    if (at >= 0) db.questions[at] = res.value; else db.questions.unshift(res.value);
+    ui.practice = null; saveDB(); closeModal(); render(); toast(at >= 0 ? 'Đã lưu câu hỏi.' : 'Đã thêm câu hỏi.');
+  },
+  import(f, form) {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const res = importQuestions(f.text);
+    if (res.error) return formError(form, res.error);
+    closeModal(); render(); toast(`Đã thêm ${res.added} câu, cập nhật ${res.updated} câu.`);
+  },
+  lesson(f, form) {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const minutes = Math.round(Number(f.minutes));
+    if (!f.title.trim()) return formError(form, 'Hãy nhập tên bài.');
+    if (!f.summary.trim()) return formError(form, 'Hãy nhập phần tóm tắt.');
+    if (!(minutes >= 1 && minutes <= 600)) return formError(form, 'Thời lượng cần từ 1 đến 600 phút.');
+    const rec = { id: form.dataset.id || uid('l'), course: f.course, subject: f.subject, tier: f.tier, minutes, title: f.title.trim(), summary: f.summary.trim(), formulas: f.formulas.trim(), example: f.example.trim() };
+    const at = db.lessons.findIndex(l => l.id === rec.id);
+    if (at >= 0) db.lessons[at] = rec; else db.lessons.push(rec);
+    saveDB(); closeModal(); render(); toast(at >= 0 ? 'Đã lưu bài học.' : 'Đã thêm bài học.');
+  },
+  config(f, form) {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const pro3 = Math.round(Number(f.pro3)), pro12 = Math.round(Number(f.pro12));
+    if (!(pro3 >= 1000) || !(pro12 >= 1000)) return formError(form, 'Giá mỗi gói cần từ 1.000đ trở lên.');
+    const text = {};
+    for (const k of ['bankName', 'bankAccount', 'bankOwner', 'momoPhone', 'momoOwner']) {
+      text[k] = f[k].trim();
+      if (!text[k]) return formError(form, 'Hãy điền đủ thông tin nhận tiền.');
+    }
+    const stillSample = [text.bankAccount, text.momoPhone].some(v => /^0+$/.test(v));
+    db.config = { pro3, pro12, ...text, isSample: stillSample };
+    saveDB(); render(); toast('Đã lưu cài đặt.');
+  }
+};
+
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]');
+  if (el) { ACT[el.dataset.act]?.(el.dataset, el); return; }
+  if (ev.target.id === 'modal') { // bấm ra ngoài hộp thoại; form thì giữ lại để không mất dữ liệu
+    const b = ev.target.getBoundingClientRect();
+    const outside = ev.clientX < b.left || ev.clientX > b.right || ev.clientY < b.top || ev.clientY > b.bottom;
+    if (outside && !$('#modal form')) closeModal();
+  }
+});
+document.addEventListener('change', ev => { const el = ev.target.closest('[data-change]'); if (el) CHANGE[el.dataset.change]?.(el); });
+document.addEventListener('input', ev => { const el = ev.target.closest('[data-input]'); if (el) INPUT[el.dataset.input]?.(el); });
+document.addEventListener('submit', ev => {
+  const form = ev.target.closest('[data-submit]'); if (!form) return;
+  ev.preventDefault();
+  SUBMIT[form.dataset.submit]?.(Object.fromEntries(new FormData(form)), form);
+});
+$('#modal').addEventListener('close', () => {
+  confirmCallback = null;
+  if (!currentUser) {
+    ui.afterLogin = null;
+    if (route().view === 'app') go('landing'); // đóng màn đăng nhập thì về trang chủ
+  }
+});
+window.addEventListener('hashchange', () => { ui.landingMenu = false; render(); window.scrollTo({ top: 0, behavior: 'instant' }); });
+// Đồng bộ khi mở nhiều thẻ trình duyệt
+window.addEventListener('storage', ev => {
+  if (ev.key === THEME_KEY) { document.documentElement.classList.toggle('dark', ev.newValue === 'dark'); return; }
+  if (ev.key !== DB_KEY && ev.key !== SESSION_KEY) return;
+  const before = currentUser?.id;
+  if (ev.key === SESSION_KEY) currentUser = null;
+  loadDB();
+  if (currentUser?.id !== before) { resetUi(); closeModal(); render(); return; }
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
+  if (!typing && !$('#modal').open) render();
+});
+
+loadDB();
+render();
+checkExamTime();
+setInterval(checkExamTime, 1000);
+</script>
+</body>
+</html>
