@@ -1,7 +1,7 @@
 'use strict';
 /* ================= 1. HẰNG SỐ ================= */
 const CONFIG = {
-  brand: 'PassM', suffix: 'Academy', mps: 70, borderline: 50, targetSec: 90, minScreen: 900,
+  brand: 'PassM', suffix: 'Edu', mps: 70, borderline: 50, targetSec: 90, minScreen: 900,
   levels: { cfa1: { name: 'CFA Level I', plan: 'pro_cfa_l1' }, aa: { name: 'ACCA AA (F8)', plan: 'pro_acca' } },
   plans: {
     pro_cfa_l1: { name: 'Pro CFA Level I', price: { 3: 699000, 6: 1190000, 12: 1890000 } },
@@ -106,7 +106,7 @@ const logo = `<span class="logo">Pass<i>M</i><span>${CONFIG.suffix}</span></span
 function shell(body, page) {
   const nav = [['mocks', L('Thi thử', 'Mock exams')], ['practice', 'Practice Pack'], ['cards', 'Flashcard'], ['library', L('Tài liệu', 'Library')], ['learn', L('Lộ trình', 'Curriculum')], ['dashboard', L('Kết quả', 'Results')], ['pricing', L('Bảng giá', 'Pricing')]];
   if (isAdmin()) nav.push(['admin', L('Quản trị', 'Admin')]);
-  return `<header class="top"><div class="wrap"><a href="#/" aria-label="PassM Academy">${logo}</a>
+  return `<header class="top"><div class="wrap"><a href="#/" aria-label="PassM Edu">${logo}</a>
     <nav class="nav ${ui.nav ? 'open' : ''}">${nav.map(([id, n]) => `<button data-a="go" data-v="${id}" class="${page === id ? 'on' : ''}" ${page === id ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>
     <div class="row" style="gap:8px"><select class="fld hs" style="width:auto;min-height:42px;font-size:.88rem" data-c="lvl" aria-label="${L('Chương trình', 'Programme')}">${opt(Object.entries(CONFIG.levels).map(([k, l]) => [k, l.name]), ui.level)}</select><button class="btn ic sm" data-a="lang" aria-label="${L('Switch to English', 'Chuyển sang tiếng Việt')}">${lang === 'vi' ? 'EN' : 'VI'}</button>
       <button class="btn ic hs" data-a="theme" aria-label="${L('Đổi giao diện sáng hoặc tối', 'Toggle dark mode')}">${ico('sun-moon')}</button>
@@ -114,7 +114,7 @@ function shell(body, page) {
       <button class="btn ic menu" data-a="nav" aria-label="Menu" aria-expanded="${ui.nav}">${ico(ui.nav ? 'x' : 'menu')}</button></div></div></header>${page !== "import" && page !== "guide" && !ui.newsOff ? `<div class="news noprint"><div class="wrap"><span class="tag blue">${L("Mới", "New")}</span><span class="grow"><b>${L("Kế hoạch 7 ngày từ điểm yếu của bạn.", "A 7-day plan from your weak areas.")}</b> <span class="hs">${L("Thi xong là có.", "Ready after each exam.")}</span></span><button class="btn s" data-a="go" data-v="dashboard/plan">${L("Xem", "Open")}</button><button class="btn ic" style="border:0;background:none" data-a="newsOff" aria-label="${L("Đóng thông báo", "Dismiss")}">${ico("x")}</button></div></div>` : ""}${body}`;
 }
 const foot = () => `<footer class="foot"><div class="wrap grid g2"><div><span class="logo" style="color:#fff">Pass<i>M</i><span style="color:#94A3B8">${CONFIG.suffix}</span></span><p class="mt1">${L('Bản demo. Dữ liệu chỉ lưu trong trình duyệt của bạn, và không có khoản thanh toán nào được thực hiện.', 'Demo version. Data stays in your browser and no payment is ever taken.')}</p></div>
-  <p>${L('PassM Academy hoạt động độc lập, không liên kết với CFA Institute, ACCA hay Prometric. CFA® và Chartered Financial Analyst® là nhãn hiệu của CFA Institute.', 'PassM Academy is independent and is not affiliated with CFA Institute, ACCA or Prometric. CFA® and Chartered Financial Analyst® are trademarks of CFA Institute.')}</p></div></footer>`;
+  <p>${L('PassM Edu hoạt động độc lập, không liên kết với CFA Institute, ACCA hay Prometric. CFA® và Chartered Financial Analyst® là nhãn hiệu của CFA Institute.', 'PassM Edu is independent and is not affiliated with CFA Institute, ACCA or Prometric. CFA® and Chartered Financial Analyst® are trademarks of CFA Institute.')}</p></div></footer>`;
 
 function render() {
   if (!DATA) return;
