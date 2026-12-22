@@ -31,40 +31,66 @@ const srcBtn = q => (q.file && q.page ? `<button class="btn s mt1" data-a="srcPa
 /* ================= TỦ SÁCH ================= */
 const SAMPLE_DOCS = [
   { id: 's-note-cfa', title: 'Key Notes CFA Level I', kind: 'note', level: 'cfa1', topic: '', url: 'files/key-notes-cfa1.pdf', free: true, shared: true, src: 'PassM' },
-  { id: 's-form-cfa', title: 'Formula Sheet CFA Level I', kind: 'sgk', level: 'cfa1', topic: '', url: 'files/formula-sheet-cfa1.pdf', free: false, shared: true, src: 'PassM' },
+  { id: 's-form-cfa', title: 'Formula Sheet CFA Level I', kind: 'form', level: 'cfa1', topic: '', url: 'files/formula-sheet-cfa1.pdf', free: false, shared: true, src: 'PassM' },
   { id: 's-note-aa', title: 'Key Notes ACCA AA', kind: 'note', level: 'aa', topic: '', url: 'files/key-notes-aa.pdf', free: true, shared: true, src: 'PassM' }
 ];
 const allDocs = () => [...db.docs.filter(canSee).slice().reverse(), ...SAMPLE_DOCS];
 const docOpen = d => d.free || isPro(d.level) || d.owner === ownerId();
-const KIND = k => (k === 'sgk' ? L('SGK, tài liệu', 'Textbook') : 'Note');
+const KINDS = () => [['sgk', L('Sách, giáo trình', 'Textbook')], ['note', L('Note, tóm tắt', 'Notes')], ['form', L('Công thức', 'Formulas')], ['bank', L('Bộ câu hỏi', 'Question bank')]];
+const KIND = k => KINDS().find(x => x[0] === k)?.[1] || k;
 const mb = n => (n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB');
 function bookCard(d) {
   const ok = docOpen(d), pg = db.lastPage[ownerId()]?.[d.id];
   return `<div class="card book"><button class="cover ${d.kind}" data-a="readDoc" data-v="${d.id}"><span>${KIND(d.kind)}, ${CONFIG.levels[d.level].name}</span><b>${esc(d.title)}</b></button><div style="padding:13px 15px" class="grow"><p class="sm">${d.topic ? topicOf(d.level, d.topic).name : L('Mọi Topic', 'All Topics')}</p><p class="mut sm">${esc(d.src || '')}${d.pages ? `, ${d.pages} ${L('trang', 'pages')}` : ''}${d.size ? `, ${mb(d.size)}` : ''}</p></div>
-  <div class="row btw" style="padding:0 15px 14px"><button class="btn s ${ok ? 'pri' : ''}" data-a="readDoc" data-v="${d.id}">${ok ? (pg > 1 ? L(`Đọc tiếp trang ${pg}`, `Resume page ${pg}`) : L('Đọc', 'Read')) : ico('lock') + L('Mở khóa', 'Unlock')}</button>${d.owner && d.owner === ownerId() ? `<button class="btn ic dan" data-a="delDoc" data-v="${d.id}" aria-label="${L('Xóa', 'Delete')} ${esc(d.title)}">${ico('trash-2')}</button>` : ''}</div></div>`;
+  <div class="row btw" style="padding:0 15px 14px"><button class="btn s ${ok ? 'pri' : ''}" data-a="readDoc" data-v="${d.id}">${ok ? (pg > 1 ? L(`Đọc tiếp trang ${pg}`, `Resume page ${pg}`) : L('Đọc', 'Read')) : ico('lock') + L('Mở khóa', 'Unlock')}</button>${d.owner && d.owner === ownerId() ? `<span class="row" style="gap:6px"><button class="btn ic" data-a="docEdit" data-v="${d.id}" aria-label="${L('Sửa', 'Edit')} ${esc(d.title)}">${ico('pencil')}</button><button class="btn ic dan" data-a="delDoc" data-v="${d.id}" aria-label="${L('Xóa', 'Delete')} ${esc(d.title)}">${ico('trash-2')}</button></span>` : ''}</div>${d.kind === 'bank' && d.owner === ownerId() ? `<button class="btn s" style="margin:0 15px 14px" data-a="docQ" data-v="${d.id}">${ico('list-checks')}${L('Tách câu hỏi', 'Extract questions')}</button>` : ''}</div>`;
+}
+let ST = []; // file đang chờ lưu: đã đoán môn và loại, người dùng sửa được
+const NAMES = { ethics: /ethic|gips|code of|dao duc/, quant: /quant|statistic|\bqm\b/, econ: /econom|\becon\b|kinh te/, fsa: /\bfsa\b|\bfra\b|financial (statement|reporting)|bao cao tai chinh/, corp: /corporate|issuer|\bcf\b/, equity: /equit|co phieu/, fixed: /fixed ?income|\bfi\b|bond|trai phieu/, deriv: /deriv|phai sinh/, alts: /alternative|\bai\b|\balts?\b/, pm: /portfolio|\bpm\b|behavio|danh muc/ };
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[_.\-]+/g, ' ');
+function guessName(name, level) {
+  const n = plain(name), t = level === 'cfa1' ? Object.keys(NAMES).filter(k => NAMES[k].test(n)) : [];
+  const kind = /mock|exam|question|qbank|bai tap|cau hoi|\bde (thi|so|on)\b|practice/.test(n) ? 'bank' : /formula|cong thuc|quick ?sheet|cheat/.test(n) ? 'form' : /note|summary|tom tat|slide|review/.test(n) ? 'note' : 'sgk';
+  return { topic: t.length === 1 ? t[0] : null, many: t.length > 1, kind };
+}
+async function stageFiles(files) {
+  const lv = ui.level, pre = ui.lt !== 'all' && ui.lt !== '' ? ui.lt : null, add = [...files].map(f => ({ f, level: lv, title: f.name.replace(/\.pdf$/i, ''), topic: '', kind: 'sgk', st: 'read' })); ST.push(...add); render();
+  for (const x of add) {
+    try {
+      if (x.f.size > 200 * 1048576) throw Error(L('lớn hơn 200 MB', 'larger than 200 MB')); if (!await isPdf(x.f)) throw Error(L('không phải file PDF', 'not a PDF file'));
+      const g = guessName(x.f.name, lv), pdf = await openPdf(await x.f.arrayBuffer()); x.pages = pdf.numPages; x.kind = g.kind; let how = 'name', t = pre || g.topic;
+      if (pre) how = 'pre'; else if (!t && !g.many) { let s = ''; for (let i = 1; i <= Math.min(8, pdf.numPages); i++) s += ' ' + (await (await pdf.getPage(i)).getTextContent()).items.map(v => v.str).join(' '); const c = classify(lv, s); how = s.trim().length < 80 ? 'scan' : c.t !== 'other' && c.sure ? 'text' : 'none'; if (how === 'text') t = c.t; }
+      pdf.destroy(); x.topic = t || ''; x.how = g.many ? 'many' : how; x.st = 'ok';
+    } catch (e) { x.st = 'bad'; x.err = e.message; }
+    if (parts()[0] === 'library' && !/INPUT|SELECT/.test(document.activeElement?.tagName)) render();
+  }
+  render();
+}
+function stageBox() {
+  const how = { name: L('Đoán từ tên file', 'From the file name'), text: L('Đoán từ nội dung', 'From the content'), pre: L('Môn bạn đang mở', 'Topic you had open'), many: L('Tên có nhiều môn', 'Several Topics in the name'), none: L('Chưa rõ môn, hãy chọn', 'Unclear, please choose'), scan: L('File scan, hãy chọn môn', 'Scanned, please choose') }, ok = ST.filter(x => x.st === 'ok').length, busy = ST.some(x => x.st === 'read');
+  return `<form data-s="stage" class="card mt2" novalidate><div class="row wrapx btw"><h2>${L(`${ST.length} file chờ lưu`, `${ST.length} files to save`)}</h2><button type="button" class="link" data-a="stClear">${L('Bỏ hết', 'Clear all')}</button></div>
+  ${ST.map((x, i) => `<div class="stg"><div class="grow" style="min-width:200px">${x.st === 'ok' ? `<input class="fld" value="${esc(x.title)}" data-i="stT" data-v="${i}" aria-label="${L('Tên tài liệu', 'Title')}">` : `<b style="overflow-wrap:anywhere">${esc(x.f.name)}</b>`}<p class="sm ${x.st === 'bad' ? 'err' : 'mut'}">${x.st === 'read' ? L('Đang đọc…', 'Reading…') : x.st === 'bad' ? esc(x.err) : `${x.pages} ${L('trang', 'pages')}, ${mb(x.f.size)}. ${how[x.how]}`}</p></div>${x.st === 'ok' ? `<select class="fld" data-c="stP" data-v="${i}" aria-label="${L('Môn', 'Topic')}">${docTopics(x.level, x.topic)}</select><select class="fld" data-c="stK" data-v="${i}" aria-label="${L('Loại', 'Type')}">${opt(KINDS(), x.kind)}</select>` : ''}<button type="button" class="btn ic" data-a="stDel" data-v="${i}" aria-label="${L('Bỏ file', 'Remove')} ${esc(x.f.name)}">${ico('x')}</button></div>`).join('')}
+  <div class="row wrapx mt2" style="align-items:flex-end">${audience()}<button class="btn pri" ${ok && !busy ? '' : 'disabled'}>${busy ? L('Đang đọc file…', 'Reading files…') : L(`Lưu ${ok} tài liệu`, `Save ${ok} documents`)}</button></div><p class="err mt1" role="alert"></p></form>`;
+}
+function libGrid() {
+  const lv = ui.level, k = plain(ui.lq.trim()), l = allDocs().filter(d => d.level === lv && (ui.lib === 'all' || d.kind === ui.lib) && (ui.lt === 'all' || (d.topic || '') === ui.lt) && (!k || plain(d.title).includes(k)));
+  if (!l.length) return `<div class="card"><p class="mut">${k ? L('Không có tài liệu nào khớp.', 'No matching documents.') : L('Mục này chưa có tài liệu. Thả file PDF vào ô phía trên để thêm.', 'Nothing here yet. Drop PDFs into the box above.')}</p></div>`;
+  const g = {}; for (const d of l) (g[d.topic || ''] ||= []).push(d);
+  return ['', ...topics(lv).map(t => t.id)].filter(t => g[t]).map(t => `<h2 style="margin:0 0 12px">${t ? topicOf(lv, t).name : L('Dùng cho mọi môn', 'For all Topics')}</h2><div class="books" style="margin-bottom:28px">${g[t].map(bookCard).join('')}</div>`).join('');
 }
 function library() {
-  const l = allDocs().filter(d => d.level === ui.level && (ui.lib === 'all' || d.kind === ui.lib));
-  return `<div class="row wrapx btw"><div><h1>${L('Sách và Note', 'Books and notes')}</h1><p class="mut mt1">${L('Đọc PDF ngay trên trang, ghi chú theo từng trang.', 'Read PDFs on the page and take notes by page.')}</p></div><button class="btn pri" data-a="upDoc">${ico('upload')}${L('Tải PDF lên', 'Upload PDF')}</button></div>
-  <div class="row wrapx mt3" style="gap:10px 24px">${levelTabs()}<div class="row wrapx" style="gap:6px" role="group" aria-label="${L('Loại', 'Type')}">${[['all', L('Tất cả', 'All')], ['sgk', L('SGK, tài liệu', 'Textbooks')], ['note', 'Note']].map(([v, t]) => `<button class="btn s ${ui.lib === v ? 'on' : ''}" data-a="libK" data-v="${v}" aria-pressed="${ui.lib === v}">${t}</button>`).join('')}</div></div>
-  <div class="books mt3">${l.map(bookCard).join('') || `<p class="mut">${L('Chưa có tài liệu nào trong mục này.', 'Nothing here yet.')}</p>`}</div>
-  <p class="mut sm mt3">${L('File bạn tải lên chỉ lưu trong trình duyệt này. Hãy tải tài liệu bạn có quyền sử dụng.', 'Uploads stay in this browser. Upload only material you have the right to use.')}</p>`;
-}
-function topicDocs(level, id) {
+  const lv = ui.level, docs = allDocs().filter(d => d.level === lv), ts = topics(lv).filter(t => t.weight[1]), n = t => docs.filter(d => (d.topic || '') === t).length, have = ts.filter(t => n(t.id)).length, mine = db.docs.filter(d => d.owner === ownerId());
+  return `<div class="row wrapx btw"><div><h1>${L('Tủ tài liệu', 'Library')}</h1><p class="mut mt1">${L(`Đã có tài liệu riêng cho ${have}/${ts.length} môn.`, `${have} of ${ts.length} Topics have their own materials.`)}</p></div>${levelTabs()}</div>
+  <label class="drop mt3">${ico('upload')}<span class="b" style="display:block">${L('Thả tài liệu PDF vào đây, hoặc bấm để chọn', 'Drop PDFs here, or click to choose')}</span><span class="mut sm">${ui.lt !== 'all' && ui.lt ? L(`File mới sẽ vào môn ${topicOf(lv, ui.lt).name}`, `New files go to ${topicOf(lv, ui.lt).name}`) : L('Nhiều file một lần, tối đa 200 MB mỗi file. Môn được đề xuất tự động.', 'Many files at once, up to 200 MB each. Topics are suggested.')}</span><input type="file" accept="application/pdf,.pdf" multiple data-c="docBulk"></label>
+  ${ST.length ? stageBox() : ''}
+  <div class="packs mt3"><aside class="card"><label class="lab" for="lq">${L('Tìm tài liệu', 'Find a document')}</label><input id="lq" class="fld" type="search" value="${esc(ui.lq)}" data-i="lq" placeholder="${L('Tên tài liệu', 'Document title')}"><p class="lab mt2">${L('Môn', 'Topic')}</p><div class="side">${[['all', L('Tất cả', 'All'), docs.length], ['', L('Dùng cho mọi môn', 'For all Topics'), n('')], ...ts.map(t => [t.id, t.name, n(t.id)])].map(([v, t, c]) => `<button class="${ui.lt === v ? 'on' : ''} ${c ? '' : 'emp'}" data-a="lt" data-v="${v}" aria-pressed="${ui.lt === v}"><span>${t}</span><span class="num">${c}</span></button>`).join('')}</div></aside>
+  <div><div class="row wrapx" style="gap:6px;margin-bottom:18px" role="group" aria-label="${L('Loại', 'Type')}">${[['all', L('Mọi loại', 'All types')], ...KINDS()].map(([v, t]) => `<button class="btn s ${ui.lib === v ? 'on' : ''}" data-a="libK" data-v="${v}" aria-pressed="${ui.lib === v}">${t}</button>`).join('')}</div><div id="libg">${libGrid()}</div></div></div>
+  <p class="mut sm mt2">${mine.length ? L(`Tài liệu của bạn: ${mine.length} file, ${mb(mine.reduce((s, d) => s + (d.size || 0), 0))}. `, `Yours: ${mine.length} files, ${mb(mine.reduce((s, d) => s + (d.size || 0), 0))}. `) : ''}${L('File chỉ lưu trong trình duyệt này. Hãy tải tài liệu bạn có quyền sử dụng.', 'Files stay in this browser. Upload only material you have the right to use.')}</p>`;
+}function topicDocs(level, id) {
   const l = allDocs().filter(d => d.level === level && (d.topic === id || !d.topic));
   return l.map(d => `<div class="row btw" style="padding:11px 0;border-top:1px solid var(--line);margin-top:10px"><span class="grow"><b style="overflow-wrap:anywhere">${esc(d.title)}</b> <span class="tag">${KIND(d.kind)}</span></span><button class="btn s" data-a="readDoc" data-v="${d.id}">${docOpen(d) ? L('Đọc', 'Read') : ico('lock') + L('Mở khóa', 'Unlock')}</button></div>`).join('');
 }
 const audience = () => isAdmin() ? `<div><label class="lab" for="d-a">${L('Ai được xem', 'Who can see it')}</label><select id="d-a" name="aud" class="fld">${opt([['free', L('Mọi học viên', 'All students')], ['pro', L('Học viên Pro', 'Pro students')], ['me', L('Chỉ mình tôi', 'Only me')]], 'free')}</select></div>` : '';
 const audOf = v => (isAdmin() ? { shared: v !== 'me', free: v !== 'pro' } : { shared: false, free: true });
-function docForm(level, topic) {
-  modal(`${mhead(L('Tải PDF lên', 'Upload PDF'))}<form data-s="doc" class="stack" novalidate>
-    <label class="drop">${ico('upload')}<span class="b" style="display:block" id="d-n">${L('Chọn file PDF', 'Choose PDF files')}</span><span class="mut sm">${L('Chọn được nhiều file, tối đa 200 MB mỗi file', 'Multiple files allowed, up to 200 MB each')}</span><input type="file" name="f" accept="application/pdf,.pdf" multiple data-c="docPick"></label>
-    <div><label class="lab" for="d-t">${L('Tên hiển thị', 'Title')}</label><input id="d-t" name="title" class="fld" placeholder="${L('Bỏ trống để dùng tên file', 'Leave blank to use the file name')}"></div>
-    <div class="grid g2"><div><label class="lab" for="d-k">${L('Loại', 'Type')}</label><select id="d-k" name="kind" class="fld">${opt([['note', 'Note'], ['sgk', L('SGK, tài liệu', 'Textbook')]], topic || ui.lib !== 'sgk' ? 'note' : 'sgk')}</select></div>
-    <div><label class="lab" for="q-level">${L('Chương trình', 'Programme')}</label><select id="q-level" name="level" class="fld" data-c="docLevel">${opt(Object.entries(CONFIG.levels).map(([k, l]) => [k, l.name]), level)}</select></div>
-    <div><label class="lab" for="d-p">Topic</label><select id="d-p" name="topic" class="fld">${docTopics(level, topic)}</select></div>${audience()}</div>
-    <p class="err" role="alert"></p><button class="btn pri full">${L('Tải lên', 'Upload')}</button></form>`, 560);
-}
 const docTopics = (level, cur) => opt([['', L('Mọi Topic', 'All Topics')], ...topics(level).filter(t => t.weight[1]).map(t => [t.id, t.name])], cur || '');
 const isPdf = async f => new TextDecoder('latin1').decode(await f.slice(0, 1024).arrayBuffer()).includes('%PDF-');
 
@@ -132,7 +158,10 @@ function cardRun(lv, t) {
 Object.assign(A, {
   srcPage(v) { const [f, p] = v.split('|'); showPage(f, +p); }, libK(v) { ui.lib = v; render(); },
   readDoc(v) { const d = allDocs().find(x => x.id === v); if (d) docOpen(d) ? go('read/' + v) : upgrade(CONFIG.levels[d.level].plan, L('Tài liệu này thuộc gói Pro.', 'This document is part of Pro.')); },
-  upDoc(v) { const [lv, t] = v ? v.split('/') : [ui.level, '']; needLogin(() => docForm(lv, t)); },
+  upDoc(v) { const [lv, t] = v ? v.split('/') : [ui.level, 'all']; ui.level = lv; ui.lt = t; go('library'); }, libTopic(v) { ui.level = 'cfa1'; ui.lt = v; go('library'); },
+  lt(v) { ui.lt = v; render(); }, stDel(v) { ST.splice(+v, 1); render(); }, stClear() { ST = []; render(); },
+  docEdit(v) { const d = db.docs.find(x => x.id === v && x.owner === ownerId()); if (d) modal(`${mhead(L('Sửa tài liệu', 'Edit document'))}<form data-s="docE" data-v="${v}" class="stack" novalidate><div><label class="lab" for="de-t">${L('Tên', 'Title')}</label><input id="de-t" name="title" class="fld" value="${esc(d.title)}"></div><div><label class="lab" for="de-p">${L('Môn', 'Topic')}</label><select id="de-p" name="topic" class="fld">${docTopics(d.level, d.topic)}</select></div><div><label class="lab" for="de-k">${L('Loại', 'Type')}</label><select id="de-k" name="kind" class="fld">${opt(KINDS(), d.kind)}</select></div><p class="err" role="alert"></p><button class="btn pri full">${L('Lưu', 'Save')}</button></form>`, 460); },
+  async docQ(v, b) { const d = db.docs.find(x => x.id === v); b.disabled = true; try { const x = await Files.get(v); if (!x) throw Error(L('File không còn trong trình duyệt này.', 'The file is no longer in this browser.')); const f = new File([x], d.title + '.pdf', { type: 'application/pdf' }), r = await readAny(f, d.level, t => { b.textContent = t; }); finish(r, d.level, f, f.name); if (d.topic) for (const q of IM.qs) if (q.guess) { q.topic = d.topic; q.sure = true; } go('import'); } catch (e) { toast(e.message); render(); } },
   delDoc(v) { const d = db.docs.find(x => x.id === v && x.owner === ownerId()); if (d) ask(L('Xóa tài liệu?', 'Delete document?'), L(`"${esc(d.title)}" và các ghi chú của nó sẽ bị xóa khỏi trình duyệt này.`, `"${esc(d.title)}" and its notes will be removed from this browser.`), L('Xóa', 'Delete'), async () => { db.docs = db.docs.filter(x => x !== d); for (const u in db.pageNotes) delete db.pageNotes[u][v]; save(); await Files.del(v).catch(() => {}); render(); toast(L('Đã xóa.', 'Deleted.')); }, true); },
   rPg: v => Reader.show(Reader.n + +v), rGo: v => Reader.show(+v), rZ(v) { Reader.z = Math.max(.4, Math.min(3, Reader.z + +v)); Reader.show(Reader.n); },
   rnDel(v) { const m = db.pageNotes[ownerId()]; m[Reader.d.id] = m[Reader.d.id].filter(x => x.id !== v); save(); Reader.notes(); },
@@ -143,30 +172,28 @@ Object.assign(A, {
   addCard() { needLogin(() => modal(`${mhead(L('Thêm thẻ', 'Add card'))}<form data-s="card" class="stack" novalidate><div><label class="lab" for="c-t">Topic</label><select id="c-t" name="topic" class="fld">${opt(topics(ui.level).filter(t => t.weight[1]).map(t => [t.id, t.name]))}</select></div><div><label class="lab" for="c-q">${L('Mặt trước', 'Front')}</label><textarea id="c-q" name="q" class="fld"></textarea></div><div><label class="lab" for="c-a">${L('Mặt sau, công thức đặt trong $...$', 'Back, formulas in $...$')}</label><textarea id="c-a" name="a" class="fld"></textarea></div><p class="err" role="alert"></p><button class="btn pri full">${L('Lưu thẻ', 'Save card')}</button></form>`, 480)); }
 });
 Object.assign(S, {
-  async doc(d, f) {
-    const fs = [...f.elements.f.files]; if (!fs.length) return err(f, L('Hãy chọn ít nhất một file PDF.', 'Choose at least one PDF.'));
-    const b = $('button.pri', f); b.disabled = true; let ok = 0; const bad = [];
-    for (const x of fs) {
-      b.textContent = L(`Đang lưu ${ok + bad.length + 1}/${fs.length}…`, `Saving ${ok + bad.length + 1}/${fs.length}…`);
-      try {
-        if (x.size > 200 * 1048576) throw Error(L('lớn hơn 200 MB', 'larger than 200 MB')); if (!await isPdf(x)) throw Error(L('không phải file PDF', 'not a PDF file'));
-        const pdf = await openPdf(await x.arrayBuffer()), pages = pdf.numPages; pdf.destroy(); const id = uid('d'); await Files.put(id, x);
-        db.docs.push({ id, title: (fs.length === 1 && d.title.trim()) || x.name.replace(/\.pdf$/i, ''), kind: d.kind, level: d.level, topic: d.topic, size: x.size, pages, owner: me.id, src: me.name, ts: Date.now(), ...audOf(d.aud) }); ok++;
-      } catch (e) { bad.push(`${x.name}: ${e.name === 'QuotaExceededError' ? L('hết chỗ lưu trong trình duyệt', 'browser storage is full') : e.message}`); }
-    }
-    save(); ui.level = d.level; if (ok) navigator.storage?.persist?.().catch(() => {});
-    if (bad.length) { b.disabled = false; b.textContent = L('Tải lên', 'Upload'); f.elements.f.value = ''; $('#d-n').textContent = L('Chọn file PDF', 'Choose PDF files'); render(); return err(f, (ok ? L(`Đã lưu ${ok} file. `, `${ok} saved. `) : '') + L('Chưa lưu được:', 'Not saved:') + '\n' + bad.join('\n')); }
-    closeModal(); if (parts()[0] !== 'learn') { if (ui.lib !== 'all') ui.lib = d.kind; go('library'); } render(); toast(L(`Đã tải lên ${ok} tài liệu.`, `${ok} uploaded.`));
+  async stage(d, f) {
+    needLogin(async () => {
+      const b = $('[data-s=stage] button.pri'); if (b) b.disabled = true; const l = ST.filter(x => x.st === 'ok'), bad = []; let n = 0;
+      for (const x of l) {
+        if (b) b.textContent = L(`Đang lưu ${n + bad.length + 1}/${l.length}…`, `Saving ${n + bad.length + 1}/${l.length}…`); const id = uid('d');
+        try { await Files.put(id, x.f); db.docs.push({ id, title: x.title.trim() || x.f.name, kind: x.kind, level: x.level, topic: x.topic, size: x.f.size, pages: x.pages, owner: me.id, src: me.name, ts: Date.now(), ...audOf(d.aud) }); ST.splice(ST.indexOf(x), 1); n++; }
+        catch (e) { bad.push(`${x.f.name}: ${e.name === 'QuotaExceededError' ? L('hết chỗ lưu trong trình duyệt', 'browser storage is full') : e.message}`); }
+      }
+      save(); if (n) navigator.storage?.persist?.().catch(() => {}); if (parts()[0] !== 'library') go('library'); else render(); toast(L(`Đã lưu ${n} tài liệu.`, `${n} documents saved.`)); const e = $('[data-s=stage]'); if (e && bad.length) err(e, L('Chưa lưu được:', 'Not saved:') + '\n' + bad.join('\n'));
+    });
   },
-  rFind(d) { Reader.find(d.k); },
+  docE(d, f) { const x = db.docs.find(v => v.id === f.dataset.v && v.owner === ownerId()); if (!x) return; if (!d.title.trim()) return err(f, L('Hãy nhập tên.', 'Enter a title.')); Object.assign(x, { title: d.title.trim(), topic: d.topic, kind: d.kind }); save(); closeModal(); render(); toast(L('Đã lưu.', 'Saved.')); },  rFind(d) { Reader.find(d.k); },
   rNote(d, f) { const t = d.t.trim(); if (!t || !Reader.d) return; ((db.pageNotes[ownerId()] ||= {})[Reader.d.id] ||= []).push({ id: uid('n'), p: Reader.n, t }); save(); f.reset(); Reader.notes(); },
   card(d, f) { if (!d.q.trim() || !d.a.trim()) return err(f, L('Hãy điền cả hai mặt thẻ.', 'Fill in both sides.')); db.cards.push({ id: uid('c'), owner: ownerId(), level: ui.level, topic: d.topic, q: d.q.trim(), a: d.a.trim() }); save(); closeModal(); render(); toast(L('Đã thêm thẻ.', 'Card added.')); }
 });
 Object.assign(C, {
-  lvl(e) { A.level(e.value); }, docPick(e) { $('#d-n').textContent = [...e.files].map(f => f.name).join(', ') || L('Chọn file PDF', 'Choose PDF files'); }, docLevel(e) { e.form.elements.topic.innerHTML = docTopics(e.value); }, rJump(e) { Reader.show(parseInt(e.value, 10) || Reader.n); }
+  lvl(e) { A.level(e.value); }, docBulk(e) { if (e.files.length) stageFiles(e.files); }, stP(e) { ST[e.dataset.v].topic = e.value; }, stK(e) { ST[e.dataset.v].kind = e.value; }, rJump(e) { Reader.show(parseInt(e.value, 10) || Reader.n); }
 });
 for (const t of ['dragover', 'dragleave', 'drop']) addEventListener(t, e => { // kéo thả file vào ô tải lên
   const z = e.target.closest?.('.drop'); if (!z) return; e.preventDefault(); z.classList.toggle('over', t === 'dragover');
   if (t === 'drop' && e.dataTransfer.files.length) { const i = $('input', z); i.files = e.dataTransfer.files; i.dispatchEvent(new Event('change', { bubbles: true })); }
 });
+Object.assign(I, { stT(e) { ST[e.dataset.v].title = e.value; }, lq(e) { ui.lq = e.value; $('#libg').innerHTML = libGrid(); icons(); } });
+Object.assign(ui, { lt: 'all', lq: '' });
 boot();

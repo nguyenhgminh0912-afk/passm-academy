@@ -13,7 +13,8 @@ const CONFIG = {
     full: { level: 'cfa1', free: false, sessions: [[90, 135], [90, 135]], breakMin: 30 },
     half: { level: 'cfa1', free: false, sessions: [[30, 45]] },
     mini: { level: 'cfa1', free: true, sessions: [[20, 30]] },
-    aa: { level: 'aa', free: false, sessions: [[15, 54]] }
+    aa: { level: 'aa', free: false, sessions: [[15, 54]] },
+    demo: { level: 'cfa1', free: true, sessions: [[10, 15]] }
   }
 };
 const KEY = { db: 'pm2_db', user: 'pm2_user', theme: 'pm2_theme', lang: 'pm2_lang', exam: 'pm2_exam_', prac: 'pm2_practice' };
@@ -61,7 +62,7 @@ async function initDB() {
     save();
   }
   for (const k of ['exams', 'docs', 'cards']) db[k] ||= [];
-  for (const k of ['pageNotes', 'known', 'lastPage']) db[k] ||= {};
+  for (const k of ['pageNotes', 'known', 'lastPage', 'plans', 'goal', 'mnotes']) db[k] ||= {};
   me = db.users.find(u => u.id === LS.get(KEY.user)) || null;
   buildBank();
 }
@@ -90,11 +91,11 @@ function byTopic(items) {
   for (const i of items) { const t = m[i.topic] ||= { n: 0, ok: 0, sec: 0 }; t.n++; t.ok += i.ok ? 1 : 0; t.sec += i.sec || 0; }
   return Object.entries(m).map(([id, v]) => ({ id, ...v, score: pct(v.ok, v.n), avg: v.sec / v.n }));
 }
-const band = s => s >= CONFIG.mps ? ['ok', 'Strong'] : s >= CONFIG.borderline ? ['warn', 'Borderline'] : ['bad', 'Needs Focus'];
+const band = s => s >= CONFIG.mps ? ['ok', L('Vững', 'Strong')] : s >= CONFIG.borderline ? ['warn', L('Sát mốc', 'Borderline')] : ['bad', L('Cần tập trung', 'Needs focus')];
 function weakest(stats) { const s = stats.filter(t => t.n >= 3); return (s.length ? s : stats).slice().sort((a, b) => a.score - b.score || b.n - a.n)[0]; }
 
 /* ================= 4. KHUNG TRANG ================= */
-const ui = { nav: false, level: 'cfa1', pf: { topic: 'all', diff: 'all', status: 'all', n: 10, mode: 'tutor' }, months: 6, rf: 'all', ri: 0, aq: '', al: 'all', an: 40, pay: null, tour: 0, msrc: 'all', newsOff: false, st: null, lib: 'all', card: 0, back: false };
+const ui = { nav: false, level: 'cfa1', pf: { topic: 'all', diff: 'all', status: 'all', n: 10, mode: 'tutor' }, months: 6, rf: 'all', rt: 'all', ri: 0, aq: '', al: 'all', an: 40, pay: null, tour: 0, msrc: 'all', newsOff: false, st: null, lib: 'all', card: 0, back: false };
 let P = LS.get(KEY.prac); // phiên luyện tập đang làm
 const parts = () => location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
 function go(path) { ui.nav = false; const h = '#/' + path; if (location.hash === h) { render(); scrollTo(0, 0); } else location.hash = h; }
@@ -103,14 +104,14 @@ function needLogin(next) { if (me) return next(); afterLogin = next; auth('login
 
 const logo = `<span class="logo">Pass<i>M</i><span>${CONFIG.suffix}</span></span>`;
 function shell(body, page) {
-  const nav = [['mocks', L('Thi thử', 'Mock exams')], ['practice', L('Luyện tập', 'Practice')], ['library', L('Sách và Note', 'Library')], ['cards', 'Flashcard'], ['learn', L('Lộ trình', 'Curriculum')], ['dashboard', L('Kết quả', 'Results')], ['pricing', L('Bảng giá', 'Pricing')]];
+  const nav = [['mocks', L('Thi thử', 'Mock exams')], ['practice', 'Practice Pack'], ['cards', 'Flashcard'], ['library', L('Tài liệu', 'Library')], ['learn', L('Lộ trình', 'Curriculum')], ['dashboard', L('Kết quả', 'Results')], ['pricing', L('Bảng giá', 'Pricing')]];
   if (isAdmin()) nav.push(['admin', L('Quản trị', 'Admin')]);
   return `<header class="top"><div class="wrap"><a href="#/" aria-label="PassM Academy">${logo}</a>
     <nav class="nav ${ui.nav ? 'open' : ''}">${nav.map(([id, n]) => `<button data-a="go" data-v="${id}" class="${page === id ? 'on' : ''}" ${page === id ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>
     <div class="row" style="gap:8px"><select class="fld hs" style="width:auto;min-height:42px;font-size:.88rem" data-c="lvl" aria-label="${L('Chương trình', 'Programme')}">${opt(Object.entries(CONFIG.levels).map(([k, l]) => [k, l.name]), ui.level)}</select><button class="btn ic sm" data-a="lang" aria-label="${L('Switch to English', 'Chuyển sang tiếng Việt')}">${lang === 'vi' ? 'EN' : 'VI'}</button>
       <button class="btn ic hs" data-a="theme" aria-label="${L('Đổi giao diện sáng hoặc tối', 'Toggle dark mode')}">${ico('sun-moon')}</button>
       ${me ? `<button class="btn s" data-a="account">${esc(me.name.split(' ').pop())} <span class="tag ${planActive(me) || isAdmin() ? 'ok' : ''}">${isAdmin() ? 'Admin' : planActive(me) ? 'Pro' : 'Free'}</span></button>` : `<button class="btn pri s" data-a="login">${L('Đăng nhập', 'Sign in')}</button>`}
-      <button class="btn ic menu" data-a="nav" aria-label="Menu" aria-expanded="${ui.nav}">${ico(ui.nav ? 'x' : 'menu')}</button></div></div></header>${page !== "import" && page !== "guide" && !ui.newsOff ? `<div class="news noprint"><div class="wrap"><span class="tag blue">${L("Mới", "New")}</span><span class="grow"><b>${L("Tải đề PDF, Excel lên và thi ngay.", "Upload a PDF or Excel paper and sit it.")}</b> <span class="hs">${L("Kèm tủ sách PDF và note.", "Plus a PDF library.")}</span></span><button class="btn s" data-a="go" data-v="guide">${L("Hướng dẫn", "Guide")}</button><button class="btn ic" style="border:0;background:none" data-a="newsOff" aria-label="${L("Đóng thông báo", "Dismiss")}">${ico("x")}</button></div></div>` : ""}${body}`;
+      <button class="btn ic menu" data-a="nav" aria-label="Menu" aria-expanded="${ui.nav}">${ico(ui.nav ? 'x' : 'menu')}</button></div></div></header>${page !== "import" && page !== "guide" && !ui.newsOff ? `<div class="news noprint"><div class="wrap"><span class="tag blue">${L("Mới", "New")}</span><span class="grow"><b>${L("Kế hoạch 7 ngày từ điểm yếu của bạn.", "A 7-day plan from your weak areas.")}</b> <span class="hs">${L("Thi xong là có.", "Ready after each exam.")}</span></span><button class="btn s" data-a="go" data-v="dashboard/plan">${L("Xem", "Open")}</button><button class="btn ic" style="border:0;background:none" data-a="newsOff" aria-label="${L("Đóng thông báo", "Dismiss")}">${ico("x")}</button></div></div>` : ""}${body}`;
 }
 const foot = () => `<footer class="foot"><div class="wrap grid g2"><div><span class="logo" style="color:#fff">Pass<i>M</i><span style="color:#94A3B8">${CONFIG.suffix}</span></span><p class="mt1">${L('Bản demo. Dữ liệu chỉ lưu trong trình duyệt của bạn, và không có khoản thanh toán nào được thực hiện.', 'Demo version. Data stays in your browser and no payment is ever taken.')}</p></div>
   <p>${L('PassM Academy hoạt động độc lập, không liên kết với CFA Institute, ACCA hay Prometric. CFA® và Chartered Financial Analyst® là nhãn hiệu của CFA Institute.', 'PassM Academy is independent and is not affiliated with CFA Institute, ACCA or Prometric. CFA® and Chartered Financial Analyst® are trademarks of CFA Institute.')}</p></div></footer>`;
@@ -123,7 +124,7 @@ function render() {
   if (page === 'exam') return X.open();
   const pages = { '': landing, pricing, learn, practice, mocks, dashboard, review, admin, formulas, library, read, cards, import: importPage, guide };
   const fn = pages[page] || landing;
-  $('#app').innerHTML = shell(fn === landing ? landing() : `<main class="wrap">${fn(a, b)}</main>`, page === 'review' ? 'dashboard' : page === 'formulas' ? 'learn' : page === 'read' ? 'library' : page === 'import' || page === 'guide' ? 'mocks' : page) + foot();
+  $('#app').innerHTML = shell(fn === landing ? landing() : `<main class="wrap">${fn(a, b)}</main>`, page === 'review' ? 'dashboard' : page === 'formulas' ? 'learn' : page === 'read' ? 'library' : page === 'import' || page === 'guide' ? 'mocks' : page) + foot() + `<button class="fab noprint" data-a="help">${ico('circle-help')}${L('Trợ giúp', 'Help')}</button>`;
   icons();
   if (key) $(key)?.focus({ preventScroll: true });
   if (page === 'read') Reader.mount(a);
@@ -137,32 +138,10 @@ const TOUR = () => [
   ['Flashcard', 'cards', L('Nhớ công thức', 'Remember formulas'), L('Lật thẻ theo Topic, đánh dấu thẻ đã nhớ và tự thêm thẻ của bạn.', 'Flip cards by Topic, mark what you know and add your own.'), `<div style="text-align:center;padding:26px 0"><p class="mut">Modified duration</p>${math('D_{mod}=\\frac{D_{mac}}{1+y/m}', true)}</div>`],
   [L('Kết quả', 'Results'), 'dashboard', L('Biết phải ôn gì', 'Know what to revise'), L('Điểm và tốc độ theo Topic, kèm nút luyện ngay phần yếu nhất.', 'Score and pace by Topic, with a one-click drill for the weakest.'), [['Ethics', 82, 'ok'], ['Equity', 61, 'warn'], ['Fixed Income', 43, 'bad']].map(([n, v, c]) => `<div style="margin-bottom:16px"><div class="row btw sm"><span>${n}</span><b>${v}%</b></div><div class="trk"><b class="c-${c}" style="width:${v}%"></b></div></div>`).join('') + `<p class="mut sm">${L('Số liệu minh họa.', 'Sample figures.')}</p>`]
 ];
-function landing() {
-  const T = TOUR(), t = T[ui.tour], wl = ui.level;
-  const faq = [
-    [L('Nhập đề PDF có chính xác không?', 'How accurate is PDF import?'), L('PDF có chữ chọn được thì đọc tốt nếu câu hỏi đánh số và phương án có A, B, C. Bảng và công thức dễ bị mất định dạng, nên hệ thống giữ trang PDF gốc để bạn mở kèm. PDF scan chưa đọc được.', 'PDFs with selectable text work well when questions are numbered and options are lettered. Tables and formulas may lose layout, so the original page can be opened alongside. Scanned PDFs are not supported yet.')],
-    [L('File tải lên được lưu ở đâu?', 'Where are my files stored?'), L('Trong bản demo, file chỉ nằm trong trình duyệt bạn đang dùng. Máy khác không thấy, và xóa dữ liệu trình duyệt sẽ mất file.', 'In this demo, files stay in the browser you are using. Other devices cannot see them, and clearing browser data removes them.')],
-    [L('Thoát giữa chừng có mất bài không?', 'Do I lose my work if I leave?'), L('Không. Đáp án lưu sau mỗi lần chọn, đồng hồ tạm dừng khi bạn đóng trang.', 'No. Each answer is saved at once and the clock pauses when you close the page.')],
-    [L('Có phải trả tiền không?', 'Do I have to pay?'), L('Chưa. Bản demo không thu tiền, giá chỉ để minh họa.', 'Not yet. The demo takes no payment and prices are illustrative.')]
-  ];
-  return `<div class="strip"><div class="wrap"><span>LEVEL I <b>180 ${L('CÂU', 'QUESTIONS')}</b></span><span>${L('HAI PHIÊN', 'TWO SESSIONS')} <b>135 ${L('PHÚT', 'MIN')}</b></span><span>${L('MỤC TIÊU', 'TARGET')} <b>90s / ${L('CÂU', 'QUESTION')}</b></span><span>${L('MPS ƯỚC TÍNH', 'ESTIMATED MPS')} <b>~70%</b></span><span>${L('NHẬP ĐỀ', 'IMPORT')} <b>PDF, EXCEL, CSV</b></span></div></div>
-  <section class="hero"><div class="wrap"><div><h1>${L('Đề của bạn, <u>phòng thi</u> của chúng tôi', 'Your questions, our <u>exam room</u>')}</h1>
-    <p>${L('Tải đề PDF hoặc Excel lên và làm bài trong phòng thi CFA mô phỏng, có đồng hồ, tô vàng, cắm cờ. Nộp xong là biết Topic nào còn yếu.', 'Upload a PDF or Excel paper and sit it in a simulated CFA exam room with a timer, highlighter and flags. Submit to see which Topics need work.')}</p>
-    <div class="row wrapx mt3"><button class="btn pri" data-a="guest">${L('Làm thử 10 câu', 'Try 10 questions')}</button><button class="btn" data-a="go" data-v="import">${ico('upload')}${L('Tải đề lên', 'Upload a paper')}</button></div>
-    <div class="lv">${[['learn', 'cfa1', 'CFA Level I', L('180 câu, 10 Topics', '180 questions, 10 Topics')], ['learn', 'aa', 'ACCA AA (F8)', L('Section A, có tình huống', 'Section A with a case')], ['go', 'mocks', L('Đề của bạn', 'Your papers'), 'PDF, Excel, CSV']].map(([a, v, n, d]) => `<button data-a="${a}" data-v="${v}"><b>${n}</b><span>${d}</span></button>`).join('')}</div></div>
-    <div class="shot" aria-hidden="true"><div class="bar" style="background:#141B3E"><span>Section 1</span><b>01:38:12</b><span>${L('Câu', 'Question')} 24 / 90</span></div><div class="tl" style="background:#3346C8;color:#fff"><b>Full Mock</b><span>Highlight</span><span>Strikethrough</span><span>Flag</span></div>
-      <div class="bd"><p style="line-height:1.6;background:#EEF0FA;padding:12px">A bond has a <span style="background:#FFEB3B">modified duration of 7.5</span> and convexity of 80. If its yield rises by <span style="background:#FFEB3B">50 basis points</span>, the percentage price change is closest to:</p>
-      ${[['−3.85%', 'text-decoration:line-through;color:#777'], ['−3.75%', ''], ['−3.65%', 'background:#DDE2FB;border-color:#3346C8']].map(([x, c], i) => `<div class="op" style="align-items:center"><b>${letter(i)}</b><span style="flex:1;border:1.5px solid #4B5474;padding:9px 12px;${c}">${x}</span></div>`).join('')}</div></div></div></section>
-  <section class="sec" style="background:var(--card)"><div class="wrap"><h2 class="big">${L('Từ file có sẵn đến phòng thi', 'From your file to the exam room')}</h2><ol class="grid g3 mt3">${[[L('Tải file lên', 'Upload the file'), L('Kéo thả đề PDF, Excel hoặc CSV. Đáp án có thể nằm cùng file hoặc file riêng.', 'Drop a PDF, Excel or CSV. Answers can be in the same file or a separate one.')], [L('Kiểm tra câu hỏi', 'Check the questions'), L('Câu thiếu đáp án được đánh dấu. Bấm vào phương án đúng để bổ sung.', 'Questions without an answer are marked. Click the correct option to fix them.')], [L('Vào phòng thi', 'Enter the exam room'), L('Đặt tên, chọn số phiên và thời gian. Đề được lưu để làm lại.', 'Name it, choose sessions and time. The paper is saved for later.')]].map(([a, b], i) => `<li style="border-top:3px solid var(--gold);padding-top:14px"><h3>${i + 1}. ${a}</h3><p class="mut mt1">${b}</p></li>`).join('')}</ol><div class="row wrapx mt3"><button class="btn pri" data-a="go" data-v="import">${L('Tải đề lên', 'Upload a paper')}</button><button class="btn" data-a="go" data-v="guide">${L('Xem hướng dẫn chuẩn bị file', 'See the file guide')}</button></div></div></section>
-  <section class="sec"><div class="wrap"><h2 class="big">${L('Mọi thứ cho một mùa ôn thi', 'Everything for exam season')}</h2><div class="card tour mt3"><div class="tl">${T.map((x, i) => `<button class="${i === ui.tour ? 'on' : ''}" data-a="tour" data-v="${i}" aria-pressed="${i === ui.tour}">${x[0]}</button>`).join('')}</div><div class="pv" aria-hidden="true">${t[4]}</div><div><h3 style="font-size:1.15rem">${t[2]}</h3><p class="mut mt1">${t[3]}</p><button class="btn pri mt2" data-a="go" data-v="${t[1]}">${L('Mở', 'Open')} ${t[0]}</button></div></div></div></section>
-  <section class="sec" style="background:var(--card)"><div class="wrap"><div class="row wrapx btw"><h2 class="big">${L('Tỷ trọng từng môn', 'Topic weights')}</h2>${levelTabs()}</div><div class="scroll mt3"><table><thead><tr><th>${L('Môn', 'Topic')}</th><th class="r">${L('Tỷ trọng', 'Weight')}</th>${wl === 'cfa1' ? `<th class="r">${L('Số câu ước tính', 'Estimated questions')}</th>` : ''}</tr></thead><tbody>${topics(wl).filter(x => x.weight[1]).map(x => `<tr><td>${x.name}</td><td class="r num">${x.weight[0]}–${x.weight[1]}%</td>${wl === 'cfa1' ? `<td class="r num">${Math.round(x.weight[0] * 1.8)}–${Math.round(x.weight[1] * 1.8)}</td>` : ''}</tr>`).join('')}</tbody></table></div></div></section>
-  <section class="sec"><div class="wrap"><div class="row wrapx btw"><h2 class="big">${L('Bảng giá', 'Pricing')}</h2>${monthPick()}</div>${priceCards()}</div></section>
-  <section class="sec" style="background:var(--card)"><div class="wrap" style="max-width:820px"><h2 class="big" style="margin-bottom:22px">${L('Câu hỏi thường gặp', 'Common questions')}</h2>${faq.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>`;
-}
 const monthPick = () => `<div class="row" role="group" aria-label="${L('Thời hạn', 'Duration')}" style="gap:6px">${[3, 6, 12].map(m => `<button class="btn s ${ui.months === m ? 'on' : ''}" data-a="months" data-v="${m}" aria-pressed="${ui.months === m}">${m} ${L('tháng', 'months')}</button>`).join('')}</div>`;
 function priceCards() {
   const m = ui.months, cards = [
-    ['free', 'Free', 0, [L('Practice với các câu miễn phí', 'Practice with free questions'), L('Một Mini-Mock 20 câu', 'One 20-question Mini-Mock'), L('Giải thích cho đáp án đúng', 'Rationale for the correct answer'), L('Lịch sử và biểu đồ Topic', 'History and Topic chart')]],
+    ['free', 'Free', 0, [L('Practice với các câu miễn phí', 'Practice with free questions'), L('Một Mini-Mock 20 câu', 'One 20-question Mini-Mock'), L('Giải thích đáp án đúng và đáp án bạn chọn', 'Rationale for the correct answer and yours'), L('Lịch sử và biểu đồ Topic', 'History and Topic chart')]],
     ['pro_cfa_l1', CONFIG.plans.pro_cfa_l1.name, CONFIG.plans.pro_cfa_l1.price[m], [L('Toàn bộ câu hỏi CFA Level I', 'All CFA Level I questions'), L('Full Mock 180 câu và Half-Mock', '180-question Full Mock and Half-Mock'), L('Giải thích từng phương án và bẫy đề thi', 'Rationale for every option and exam traps'), 'Formula Sheet, LOS analytics']],
     ['pro_acca', CONFIG.plans.pro_acca.name, CONFIG.plans.pro_acca.price[m], [L('Toàn bộ câu hỏi AA (F8)', 'All AA (F8) questions'), L('Đề Section A có tình huống', 'Section A mock with a case'), L('Giải thích từng phương án', 'Rationale for every option'), 'Syllabus analytics']],
     ['all_access', 'All-Access', CONFIG.plans.all_access.price[m], [L('Mọi quyền lợi của hai gói Pro', 'Everything in both Pro plans'), L('Cả CFA và ACCA trong một tài khoản', 'CFA and ACCA in one account')]]];
@@ -232,15 +211,7 @@ function formulas(level = 'cfa1') {
 
 /* ================= 8. CÂU HỎI DÙNG CHUNG ================= */
 const letter = i => String.fromCharCode(65 + i);
-function explain(q, chosen) {
-  const full = isPro(q.level) || !!q.exam;
-  const rows = q.options.map((o, i) => ({ i, w: o.why ? LO(o.why) : '' })).filter(o => o.w && (full || o.i === q.answer));
-  return `<div class="note mt2"><h3>${L('Giải thích', 'Rationale')}</h3>${!q.explanation && !q.options.some(o => o.why) ? `<p class="mt1">${L('File gốc không có lời giải cho câu này.', 'The source file has no rationale for this question.')}</p>` : ''}${q.explanation ? `<p class="mt1">${tex(LO(q.explanation))}</p>` : ''}${rows.map(o => `<p class="mt1"><b>${letter(o.i)}.</b> ${tex(o.w)}</p>`).join('')}
-    ${full && q.formula ? `<div class="mt1">${math(q.formula, true)}</div>` : ''}${full && q.trap ? `<p class="mt1"><b>${L('Bẫy đề thi.', 'Exam trap.')}</b> ${tex(LO(q.trap).replace(/^(Bẫy|Trap): /, ''))}</p>` : ''}
-    ${full || q.exam ? '' : `<p class="sm mt2">${L('Gói Pro giải thích từng phương án, kèm công thức và bẫy đề thi.', 'Pro explains every option, with formulas and exam traps.')} <button class="link" data-a="up" data-v="${CONFIG.levels[q.level].plan}">${L('Xem gói Pro', 'See Pro')}</button></p>`}</div>`;
-}
 const optsHTML = (q, chosen, reveal, act) => q.options.map((o, i) => { const c = reveal ? (i === q.answer ? 'ok' : i === chosen ? 'no' : '') : i === chosen ? 'sel' : ''; const m = reveal && i === q.answer ? `<span class="tag ok">${L('Đúng', 'Correct')}</span>` : reveal && i === chosen ? `<span class="tag bad">${L('Bạn chọn', 'Your answer')}</span>` : ''; const body = `<span class="k">${letter(i)}</span><span class="grow">${tex(o.text)}</span>${m}`; return reveal ? `<div class="opt ${c}">${body}</div>` : `<button class="opt ${c}" data-a="${act}" data-v="${i}" aria-pressed="${i === chosen}">${body}</button>`; }).join('');
-const qMeta = q => `<div class="row wrapx" style="gap:8px"><span class="mut sm">${topicOf(q.level, q.topic).name}, ${esc(q.los || '')}</span><span class="tag">${{ easy: 'Easy', medium: 'Medium', hard: 'Hard' }[q.difficulty]}</span>${q.generated ? `<span class="tag" title="${L('Câu tính toán sinh từ mẫu với số liệu khác nhau', 'Calculation template with varied inputs')}">${L('Biến thể số liệu', 'Number variant')}</span>` : ''}</div>`;
 const bmBtn = id => { const on = marks().includes(id); return `<button class="btn s" data-a="bm" data-v="${esc(id)}" aria-pressed="${on}">${ico(on ? 'bookmark-check' : 'bookmark')}${on ? L('Đã lưu', 'Saved') : L('Bookmark', 'Bookmark')}</button>`; };
 const vig = q => q.vignette ? `<div class="vig"><b>${L('Tình huống', 'Case')}</b><p class="mt1">${tex(q.vignette)}</p></div>` : '';
 
@@ -256,15 +227,10 @@ function startPractice(list, mode, title) {
   P = { owner: ownerId(), level: list[0].level, mode, title, idx: 0, startedAt: Date.now(), items: list.map(q => ({ id: q.id, topic: q.topic, los: q.los, c: null, sec: 0 })) };
   LS.set(KEY.prac, P); go('practice/run');
 }
-function practice(sub) {
-  if (P && P.owner !== ownerId()) P = null;
-  if (sub === 'run' && P) return runPractice();
-  if (!me) return `<h1>${L('Làm thử 10 câu', 'Try 10 questions')}</h1><div class="card mt3" style="max-width:640px"><p>${L('Mini-quiz gồm 10 câu CFA Level I miễn phí. Bạn xem đúng sai và giải thích ngay sau mỗi câu.', 'A mini-quiz of 10 free CFA Level I questions. See the result and rationale after each one.')}</p><div class="row wrapx mt2"><button class="btn pri" data-a="guest">${L('Bắt đầu', 'Start')}</button><button class="btn" data-a="login">${L('Đăng nhập để luyện đầy đủ', 'Sign in for full practice')}</button></div></div>`;
+function customPractice() {
   const f = ui.pf, all = pool(), open = all.filter(canUse), n = Math.min(f.n, open.length);
   const sel = (id, label, o) => `<div><label class="lab" for="f-${id}">${label}</label><select id="f-${id}" class="fld" data-c="pf" data-v="${id}">${o.map(([v, t]) => `<option value="${v}" ${String(f[id]) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
-  return `<div class="row wrapx btw"><h1>${L('Luyện tập', 'Practice')}</h1>${levelTabs()}</div>
-  ${P ? `<div class="note mt2 row wrapx btw"><span>${L('Bạn có phiên luyện tập đang dở', 'You have an unfinished session')}: <b>${esc(P.title)}</b>, ${L('câu', 'question')} ${P.idx + 1}/${P.items.length}</span><button class="btn s" data-a="go" data-v="practice/run">${L('Làm tiếp', 'Resume')}</button></div>` : ''}
-  <div class="grid split mt3"><div class="card"><div class="grid g2">${sel('topic', 'Topic', [['all', L('Tất cả', 'All')], ...topics(ui.level).map(t => [t.id, t.name])])}${sel('diff', L('Độ khó', 'Difficulty'), [['all', L('Tất cả', 'All')], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']])}${sel('status', L('Trạng thái', 'Status'), [['all', L('Tất cả', 'All')], ['new', L('Chưa làm', 'Unseen')], ['wrong', L('Làm sai lần gần nhất', 'Last answer wrong')], ['bm', L('Đã bookmark', 'Bookmarked')]])}${sel('n', L('Số câu', 'Questions'), [5, 10, 15, 20, 30].map(x => [x, x]))}</div>
+  return `<div class="grid split mt3"><div class="card"><div class="grid g2">${sel('topic', 'Topic', [['all', L('Tất cả', 'All')], ...topics(ui.level).map(t => [t.id, t.name])])}${sel('diff', L('Độ khó', 'Difficulty'), [['all', L('Tất cả', 'All')], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']])}${sel('status', L('Trạng thái', 'Status'), [['all', L('Tất cả', 'All')], ['new', L('Chưa làm', 'Unseen')], ['wrong', L('Làm sai lần gần nhất', 'Last answer wrong')], ['bm', L('Đã bookmark', 'Bookmarked')]])}${sel('n', L('Số câu', 'Questions'), [5, 10, 15, 20, 30].map(x => [x, x]))}</div>
     <fieldset class="mt2"><legend class="lab">${L('Chế độ', 'Mode')}</legend><div class="grid g2">${[['tutor', 'Tutor Mode', L('Xem đúng sai và giải thích sau mỗi câu.', 'See the result and rationale after each question.')], ['quiz', 'Timed Quiz', L('Tính giờ 90 giây mỗi câu, chấm điểm khi nộp.', '90 seconds per question, scored on submission.')]].map(([v, t, d]) => `<button class="opt ${f.mode === v ? 'sel' : ''}" style="margin:0" data-a="mode" data-v="${v}" aria-pressed="${f.mode === v}"><span><b>${t}</b><span class="mut sm" style="display:block">${d}</span></span></button>`).join('')}</div></fieldset></div>
   <div class="card"><p class="mut">${L('Câu khớp bộ lọc', 'Matching questions')}</p><p class="b num" style="font-size:2rem">${open.length}</p>${all.length > open.length ? `<p class="mut sm">${L(`Còn ${all.length - open.length} câu nữa trong gói Pro.`, `${all.length - open.length} more in Pro.`)} <button class="link" data-a="up" data-v="${CONFIG.levels[ui.level].plan}">${L('Mở khóa', 'Unlock')}</button></p>` : ''}<button class="btn pri full mt2" data-a="startP" ${n ? '' : 'disabled'}>${n ? L(`Bắt đầu ${n} câu`, `Start ${n} questions`) : L('Không có câu phù hợp', 'No matching questions')}</button></div></div>`;
 }
@@ -282,7 +248,7 @@ function record(mode, title, level, items, seconds, startedAt) {
   for (const i of items) i.ok = i.c !== null && i.c === byId.get(i.id).answer;
   const correct = items.filter(i => i.ok).length;
   const a = { id: uid('a'), userId: ownerId(), mode, title, level, startedAt, finishedAt: Date.now(), seconds: Math.round(seconds), items: items.map(i => ({ ...i, sec: Math.round(i.sec) })), correct, total: items.length, score: pct(correct, items.length) };
-  db.attempts.push(a); save(); ui.rf = 'all'; ui.ri = 0;
+  db.attempts.push(a); save(); ui.rf = ui.rt = 'all'; ui.ri = 0;
   return a;
 }
 function endPractice() {
@@ -293,7 +259,7 @@ function endPractice() {
 }
 
 /* ================= 10. DANH SÁCH ĐỀ ================= */
-const mockInfo = k => ({ full: ['Full Mock', L('Hai phiên, nghỉ 30 phút giữa giờ', 'Two sessions, 30-minute break')], half: ['Half-Mock', L('Một phiên ngắn', 'One short session')], mini: ['Mini-Mock', L('Bài thử nhanh', 'Quick test')], aa: ['AA Section A', L('Có một tình huống', 'Includes a case')] }[k]);
+const mockInfo = k => ({ full: ['Full Mock', L('Hai phiên, nghỉ 30 phút giữa giờ', 'Two sessions, 30-minute break')], half: ['Half-Mock', L('Một phiên ngắn', 'One short session')], mini: ['Mini-Mock', L('Bài thử nhanh', 'Quick test')], aa: ['AA Section A', L('Có một tình huống', 'Includes a case')], demo: [L('Đề mẫu', 'Sample exam'), L('10 câu, 15 phút', '10 questions, 15 minutes')] }[k]);
 const canSee = o => o.shared || o.owner === ownerId();
 // Gộp đề có sẵn và đề tải lên về cùng một dạng
 function mockDef(k) {
@@ -303,7 +269,7 @@ function mockDef(k) {
   return e && { k, e, level: e.level, free: e.free, title: e.name, sub: e.src, ses: e.sessions.map(s => [s.ids.length, s.min]), breakMin: e.breakMin };
 }
 const mockOpen = m => m.free || isPro(m.level) || (m.e && m.e.owner === ownerId());
-const allMocks = () => [...Object.keys(CONFIG.mocks), ...db.exams.filter(canSee).map(e => e.id)].map(mockDef);
+const allMocks = () => [...Object.keys(CONFIG.mocks).filter(k => k !== 'demo'), ...db.exams.filter(canSee).map(e => e.id)].map(mockDef);
 function examRow(m) {
   const n = m.ses.reduce((s, x) => s + x[0], 0), min = m.ses.reduce((s, x) => s + x[1], 0), ok = mockOpen(m), last = myAttempts().find(a => a.examKey === m.k);
   return `<div class="exam"><div><h3 style="font-size:1.08rem;overflow-wrap:anywhere">${esc(m.title)}</h3><p class="mut sm" style="overflow-wrap:anywhere">${esc(m.sub)}</p></div><span class="num"><b>${n}</b> ${L('câu', 'Q')}</span><span class="num"><b>${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}</b> ${L('giờ', 'h')}</span>
@@ -318,7 +284,7 @@ function mocks() {
   ${saved ? `<div class="note warn mt2 row wrapx btw"><span><b>${esc(saved.title)}</b> ${L('đang làm dở', 'is unfinished')}</span><span class="row"><button class="btn s dan" data-a="xDrop">${L('Bỏ bài', 'Discard')}</button><button class="btn s pri" data-a="go" data-v="exam">${L('Tiếp tục', 'Resume')}</button></span></div>` : ''}
   <div class="row wrapx mt3" style="gap:10px 24px">${levelTabs()}<div class="row wrapx" style="gap:6px" role="group" aria-label="${L('Nguồn đề', 'Source')}">${[['all', L('Tất cả', 'All')], ['sys', L('Đề PassM', 'PassM papers')], ['up', L('Đề tải lên', 'Uploaded papers')]].map(([v, t]) => `<button class="btn s ${src === v ? 'on' : ''}" data-a="msrc" data-v="${v}" aria-pressed="${src === v}">${t}</button>`).join('')}</div></div>
   ${src !== 'up' ? block(L('Đề PassM', 'PassM papers'), a, '') : ''}${src !== 'sys' ? block(L('Đề tải lên', 'Uploaded papers'), b, `<div style="padding:26px 20px"><p class="mut">${L('Chưa có đề nào. Tải một file PDF hoặc Excel để tạo đề đầu tiên.', 'No papers yet. Upload a PDF or Excel file to create one.')}</p></div>`) : ''}
-  <p class="mut sm mt2" style="max-width:70ch">${L('Đề PassM trộn từ ngân hàng demo còn nhỏ: Full Mock có nhiều câu tính toán cùng dạng với số liệu khác nhau, và ít câu Ethics hơn đề thật.', 'PassM papers draw on a small demo bank: the Full Mock has many calculation variants and fewer Ethics questions than the real exam.')}</p>`;
+  <p class="mut sm mt2" style="max-width:70ch">${L('Đề PassM trộn từ ngân hàng demo còn nhỏ: Full Mock có nhiều câu tính toán cùng dạng với số liệu khác nhau, và Ethics chỉ ở mức tối thiểu 10%.', 'PassM papers draw on a small demo bank: the Full Mock has many calculation variants and Ethics sits at the 10% minimum.')}</p>`;
 }
 function startDlg(k) {
   if (k) { const m = mockDef(k); if (!m) return; ui.st = { k, inst: false, min: m.ses[0][1] }; }
@@ -330,9 +296,9 @@ function startDlg(k) {
   <div class="row mt3" style="justify-content:flex-end"><button type="button" class="btn" data-a="close">${L('Quay lại', 'Go back')}</button><button class="btn pri">${L('Bắt đầu', 'Start')}</button></div></form>`, 560);
 }
 // Chọn câu theo trọng số Topic; Topic nào hết câu thì phần thiếu chia cho Topic khác
-function buildPaper(level, n, freeOnly) {
+function buildPaper(level, n, freeOnly, only) {
   const by = {};
-  for (const q of shuffle(bank.filter(q => q.level === level && !q.exam && q.topic !== 'other' && (freeOnly ? q.is_free : canUse(q))))) (by[q.topic] ||= []).push(q);
+  for (const q of shuffle(bank.filter(q => q.level === level && !q.exam && q.topic !== 'other' && (!only || only.includes(q.topic)) && (freeOnly ? q.is_free : canUse(q))))) (by[q.topic] ||= []).push(q);
   const w = Object.fromEntries(topics(level).map(t => [t.id, (t.weight[0] + t.weight[1]) / 2])), got = {}, out = [];
   while (out.length < n) {
     const t = Object.keys(by).filter(k => by[k].length).sort((a, b) => (got[a] || 0) / w[a] - (got[b] || 0) / w[b])[0];
@@ -346,23 +312,23 @@ function buildPaper(level, n, freeOnly) {
 
 /* ================= 11. PHÒNG THI ================= */
 const X = {
-  s: null, run: false, last: 0, cut: false, hl: false, drawer: false, pad: false, filter: 'all', padPos: null,
+  s: null, run: false, last: 0, hl: false, drawer: false, pad: false, filter: 'all', padPos: null, co: -1,
   key: () => KEY.exam + ownerId(),
   saved() { return LS.get(X.key()); },
   save() { if (X.s) LS.set(X.key(), X.s); },
   create(k, o = {}) {
-    const m = mockDef(k), total = m.ses.reduce((s, x) => s + x[0], 0), own = m.e && m.e.sessions.map(s => s.ids.map(id => byId.get(id)).filter(Boolean)), qs = own ? own.flat() : buildPaper(m.level, total, m.free && !isPro(m.level));
+    const m = mockDef(k), total = m.ses.reduce((s, x) => s + x[0], 0), own = m.e && m.e.sessions.map(s => s.ids.map(id => byId.get(id)).filter(Boolean)), qs = own ? own.flat() : k === 'full' ? m.ses.flatMap(([n], i) => buildPaper(m.level, n, false, topics(m.level).map(t => t.id).filter(t => SES1.includes(t) === !i))) : buildPaper(m.level, total, m.free && !isPro(m.level));
     let at = 0;
-    X.s = { k, level: m.level, title: m.title, phase: 'run', si: 0, idx: 0, startedAt: Date.now(), hide: false, note: '', breakMin: m.breakMin, inst: !!o.inst, unl: o.min === 0, fz: 0, src: m.e?.showSrc ? m.e.file : null,
+    X.s = { k, level: m.level, title: m.title, phase: k === 'demo' ? 'run' : 'intro', st: 0, tot: false, si: 0, idx: 0, startedAt: Date.now(), hide: false, note: '', breakMin: m.breakMin, inst: !!o.inst, unl: o.min === 0, fz: 0, src: m.e?.showSrc ? m.e.file : null,
       ses: m.ses.map(([n, min], i) => ({ min: o.min || min, it: qs.slice(at, at += own ? own[i].length : n).map(q => ({ id: q.id, topic: q.topic, los: q.los, c: null, f: false, x: [], h: [], sec: 0 })) })).filter(s => s.it.length) };
     X.s.left = X.s.unl ? 0 : X.s.ses[0].min * 60;
-    X.run = true; X.cut = X.hl = X.drawer = X.pad = false; X.filter = 'all'; X.last = Date.now(); X.save(); go('exam');
+    X.run = true; X.hl = X.drawer = X.pad = false; X.filter = 'all'; X.last = Date.now(); X.save(); X.co = k === 'demo' ? 0 : -1; go('exam');
   },
   items() { return X.s.ses[X.s.si].it; },
   open() {
     if (!X.s) {
       const s = X.saved();
-      if (!me || !s) return go('mocks');
+      if (!s) return go('mocks');
       X.s = s; X.run = false;
     }
     X.last = Date.now();
@@ -373,36 +339,40 @@ const X = {
     }
   },
   shell() {
-    const s = X.s, two = s.ses.length > 1, brk = s.phase === 'break';
-    const top = `<div class="xt"><div class="row"><button class="xb" data-a="${brk ? 'xLeave' : 'xEnd'}" aria-label="${L('Thoát', 'Exit')}">✕</button><div style="line-height:1.35"><b id="xpos">${brk ? L('Nghỉ giữa giờ', 'Break') : ''}</b><div style="font-size:.82rem">${esc(me.name)}, ${CONFIG.levels[s.level].name}</div></div></div>
-      <div class="clk" id="clk"><span><span>${s.unl && !brk ? L('Đã làm', 'Time spent') : L('Thời gian còn lại', 'Time remaining')}</span><b role="timer"></b></span><button data-a="xHide"></button></div>
-      <div class="rt">${brk ? '' : `<div class="xprog"><div><b id="xprog"></b></div><span id="xpct"></span></div><button class="xb" data-a="xHelp">${ico('circle-help')}<span class="hs">${L('Hướng dẫn', 'Help')}</span></button><button class="xb end" data-a="xEnd">${two && s.si < 1 ? L('Kết thúc phiên', 'Finish section') : L('Nộp bài', 'Submit')}</button>`}</div></div>`;
+    const s = X.s, two = s.ses.length > 1, brk = s.phase === 'break', intro = s.phase === 'intro';
+    const top = `<div class="xt"><div class="row"><button class="xb" data-a="${brk || intro ? 'xLeave' : 'xEnd'}" aria-label="${L('Thoát', 'Exit')}">✕</button><div style="line-height:1.35"><b id="xpos">${brk ? 'Optional Break' : intro ? 'Tutorial' : ''}</b><div style="font-size:.82rem">${esc(me?.name || L('Thí sinh', 'Candidate'))}, ${CONFIG.levels[s.level].name}</div></div></div>
+      ${intro ? '<span></span>' : `<div class="clk" id="clk"><button data-a="xTot" class="ct" ${two && !s.unl && !brk ? '' : 'disabled'} title="${L('Bấm để đổi giữa thời gian phiên và tổng thời gian', 'Switch between section and total time')}"><span id="xtl"></span><b role="timer"></b></button><button data-a="xHide"></button></div>`}
+      <div class="rt">${brk || intro ? '' : `<div class="xprog"><div><b id="xprog"></b></div><span id="xpct"></span></div><button class="xb" data-a="xHelp" aria-label="${L('Hướng dẫn', 'Help')}">${ico('circle-help')}<span class="hs">Help</span></button><button class="xb" data-a="xHl">${ico('highlighter')}Highlight</button><button class="xb end" data-a="xEnd">${two && s.si < 1 ? 'Finish Section' : 'Finish Test'}</button>`}</div></div>`;
+    if (intro) {
+      const ok = s.st === 0;
+      $('#app').innerHTML = `<div class="x">${top}<div class="xm"><div class="xc">${ok ? `<h1 style="font-size:1.6rem">${L('Cam kết trước khi thi', 'Candidate pledge')}</h1><p style="margin:12px 0 18px">${L('Kỳ thi thật yêu cầu bạn đồng ý với quy định trước khi thấy câu hỏi. Đây là bản mô phỏng của bước đó.', 'The real exam asks you to accept its rules before showing any question. This simulates that step.')}</p><ul><li>${L('Tôi tự làm bài, không dùng tài liệu hay nhờ người khác.', 'I will work alone, without notes or help.')}</li><li>${L('Tôi chỉ dùng máy tính BA II Plus hoặc HP 12C và giấy nháp trắng.', 'I will use only a BA II Plus or HP 12C and blank scratch paper.')}</li><li>${L('Tôi không sao chép câu hỏi ra ngoài.', 'I will not copy or share the questions.')}</li></ul><div class="row wrapx mt3" style="justify-content:flex-end"><button class="xb" data-a="xLeave">${L('Không đồng ý, thoát', 'Decline and exit')}</button><button class="xb go" data-a="xIntro">${L('Tôi đồng ý', 'I agree')}</button></div>`
+        : `<h1 style="font-size:1.6rem">${L('Trước khi bắt đầu', 'Before you start')}</h1><p style="margin:12px 0 18px"><b>${esc(s.title)}</b>: ${s.ses.map((x, i) => `${two ? `Session ${i + 1}, ` : ''}${x.it.length} ${L('câu', 'questions')}${s.unl ? '' : `, ${x.min} ${L('phút', 'minutes')}`}`).join('. ')}.${two ? ' ' + L(`Giữa hai phiên được nghỉ tối đa ${s.breakMin} phút.`, `Optional break of up to ${s.breakMin} minutes in between.`) : ''}</p><ul>${[L('Bấm vào phương án để chọn. Bấm lần nữa để bỏ chọn.', 'Click an option to select it. Click again to clear it.'), L('Bấm chuột phải vào phương án để gạch bỏ, hoặc dùng nút gạch ở bên phải.', 'Right-click an option to strike it out, or use the button on its right.'), L('Chọn chữ trong câu hỏi rồi bấm Highlight để tô vàng.', 'Select question text, then press Highlight.'), L('Bấm lá cờ để đánh dấu câu cần xem lại. Biểu tượng ô vuông ở góc trái dưới mở màn hình rà soát.', 'Use the flag to mark a question. The grid icon at bottom left opens the review screen.'), L('Không bị trừ điểm khi sai, nên đừng để trống câu nào.', 'There is no penalty for wrong answers, so leave nothing blank.')].map(x => `<li>${x}</li>`).join('')}</ul><p style="margin-top:14px">${L('Đồng hồ chỉ chạy sau khi bạn bấm nút dưới đây.', 'The clock starts when you press the button below.')}</p><div class="row mt3" style="justify-content:flex-end"><button class="xb go" data-a="xIntro">${L('Bắt đầu tính giờ', 'Start the clock')}</button></div>`}</div></div></div>`;
+      return icons();
+    }
     if (brk) {
       $('#app').innerHTML = `<div class="x">${top}<div class="xm"><div class="xc" style="text-align:center"><h1 style="font-size:1.6rem">${L('Phiên 1 đã nộp', 'Session 1 submitted')}</h1><p style="margin:14px 0 24px">${L(`Bạn có tối đa ${s.breakMin} phút nghỉ. Hết giờ nghỉ, phiên 2 tự bắt đầu.`, `You have up to ${s.breakMin} minutes. Session 2 starts automatically when the break ends.`)}</p><button class="xb go" data-a="xNext">${L('Bỏ qua nghỉ, vào phiên 2', 'Skip Break & Start Session 2')}</button></div></div></div>`;
     } else {
-      $('#app').innerHTML = `<div class="x">${top}<div class="xstrip"><span>${esc(s.title)}${two ? `, ${L('phiên', 'session')} ${s.si + 1}` : ''}</span><span class="hs">${s.inst ? L('Đáp án: ngay sau mỗi câu', 'Answers: after each question') : L('Đáp án: sau khi nộp', 'Answers: after submission')}</span></div>
-        <div class="xtools"><button class="xb" data-a="xHl">${ico('highlighter')}Highlight</button><button class="xb" data-a="xCut">${ico('strikethrough')}Strikethrough</button><button class="xb" data-a="xPad">${ico('notebook-pen')}Scratchpad</button><button class="xb" data-a="xSrc" hidden>${ico('file-text')}${L('Trang PDF gốc', 'Original page')}</button></div>
+      $('#app').innerHTML = `<div class="x">${top}<div class="xstrip"><span>Test: ${esc(s.title)}${two ? `, Session ${s.si + 1}` : ''}</span><span class="hs">${s.inst ? L('Đáp án: ngay sau mỗi câu', 'Answers: after each question') : L('Đáp án: sau khi nộp', 'Answers: after submission')}</span></div>
         <div class="xbody"><div class="xr" id="xr">${X.items().map((_, i) => `<button data-a="xGo" data-v="${i}">${i + 1}</button>`).join('')}</div><div class="xm" id="xm" style="min-width:0"></div><div id="xside"></div></div>
-        <div class="xf"><span class="row" style="gap:6px"><button class="xb" data-a="xNav" aria-label="Navigator">${ico('layout-grid')}<span class="hs">Navigator</span></button><button class="xb" data-a="xFz" data-v="-1" aria-label="${L('Chữ nhỏ hơn', 'Smaller text')}">A−</button><button class="xb" data-a="xFz" data-v="1" aria-label="${L('Chữ lớn hơn', 'Larger text')}">A+</button></span><span class="row" style="gap:6px"><button class="xb" data-a="xFlag">${ico('flag')}<span class="hs"></span></button><button class="xb" data-a="xMove" data-v="-1">‹ Back</button><button class="xb go" data-a="xMove" data-v="1">Next ›</button></span></div></div>`;
-      X.q(); X.side();
+        <div class="xf"><span class="row" style="gap:6px"><button class="xb" data-a="xNav" aria-label="Review" title="Review">${ico('layout-grid')}</button><button class="xb" data-a="xFz" data-v="-1" aria-label="${L('Chữ nhỏ hơn', 'Smaller text')}">A−</button><button class="xb" data-a="xFz" data-v="1" aria-label="${L('Chữ lớn hơn', 'Larger text')}">A+</button>${s.inst ? `<button class="xb" data-a="xPad" aria-label="Scratchpad">${ico('notebook-pen')}<span class="hs">Scratchpad</span></button>` : ''}<button class="xb" data-a="xSrc" hidden>${ico('file-text')}<span class="hs">${L('Trang PDF gốc', 'Original page')}</span></button></span><span class="row" style="gap:6px"><button class="xb" data-a="xFlag">${ico('flag')}<span class="hs"></span></button><button class="xb" data-a="xMove" data-v="-1">‹ Back</button><button class="xb go" data-a="xMove" data-v="1">Next ›</button></span></div></div>`;      X.q(); X.side();
     }
-    icons(); X.clock();
+    icons(); X.clock(); if (X.co >= 0 && X.run) X.coach(X.co);
   },
   q() { // chỉ vẽ lại vùng câu hỏi nên chuyển câu không giật
     const s = X.s, it = X.items()[s.idx], q = byId.get(it.id), m = $('#xm'), done = s.inst && it.c !== null;
-    const right = `<div><div class="stem">${tex(q.stem)}</div><div style="margin-top:14px">${q.options.map((o, i) => `<button class="xo ${done ? (i === q.answer ? 'ok' : i === it.c ? 'no' : '') : it.c === i ? 'sel' : ''} ${it.x.includes(i) ? 'cut' : ''}" data-a="xAns" data-v="${i}" aria-pressed="${it.c === i}"><span class="o">${letter(i)}</span><span class="t">${tex(o.text)}</span></button>`).join('')}</div>${done ? `<p class="b mt2" role="status">${it.c === q.answer ? L('Chính xác!', 'Correct!') : L(`Chưa đúng. Đáp án là ${letter(q.answer)}.`, `Not quite. The answer is ${letter(q.answer)}.`)}</p>${explain(q, it.c)}` : ''}</div>`;
+    const right = `<div><div class="stem">${tex(q.stem)}</div><div style="margin-top:14px">${q.options.map((o, i) => `<div class="xo ${done ? (i === q.answer ? 'ok' : i === it.c ? 'no' : '') : it.c === i ? 'sel' : ''} ${it.x.includes(i) ? 'cut' : ''}" data-v="${i}"><button class="xa" data-a="xAns" data-v="${i}" aria-pressed="${it.c === i}"><span class="o">${letter(i)}</span><span class="t">${tex(o.text)}</span></button>${done ? '' : `<button class="xk" data-a="xK" data-v="${i}" title="${L('Gạch bỏ', 'Strike out')}" aria-label="${L('Gạch bỏ', 'Strike out')} ${letter(i)}">${ico('strikethrough')}</button>`}</div>`).join('')}</div>${done ? `<p class="b mt2" role="status">${it.c === q.answer ? L('Chính xác!', 'Correct!') : L(`Chưa đúng. Đáp án là ${letter(q.answer)}.`, `Not quite. The answer is ${letter(q.answer)}.`)}</p>${explain(q, it.c)}` : ''}</div>`;
     m.style.fontSize = 16 + (s.fz || 0) * 2 + 'px';
     m.innerHTML = `<div class="xq ${q.vignette ? 'two' : ''}" id="xq">${q.vignette ? `<div class="xv"><b>${L('Tình huống', 'Case')}</b><p>${tex(q.vignette)}</p></div>` : ''}${right}</div>`;
     X.paint(it.h);
-    X.state();
+    X.state(); icons();
   },
   state() {
     const s = X.s, l = X.items(), it = l[s.idx], n = l.filter(i => i.c !== null).length, b = $('[data-a=xSrc]');
-    $('#xpos').textContent = `${L('Câu', 'Question')} ${s.idx + 1} / ${l.length}`;
-    $('#xprog').style.width = pct(n, l.length) + '%'; $('#xpct').textContent = `${L('Đã làm', 'Done')} ${n}/${l.length}`;
+    $('#xpos').textContent = `Question ${s.idx + 1} of ${l.length}`;
+    $('#xprog').style.width = pct(n, l.length) + '%'; $('#xpct').textContent = `Progress ${pct(n, l.length)}%`;
     b.hidden = !(s.src && byId.get(it.id).page);
     const f = $('[data-a=xFlag]'); f.classList.toggle('on', it.f); f.setAttribute('aria-pressed', it.f); f.setAttribute('aria-label', L('Cắm cờ', 'Flag')); $('span', f).textContent = it.f ? L('Đã cắm cờ', 'Flagged') : L('Cắm cờ', 'Flag');
-    for (const [a, v] of [['xCut', X.cut], ['xHl', X.hl], ['xPad', X.pad], ['xNav', X.drawer]]) { const b = $(`[data-a=${a}]`); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); }
+    for (const [a, v] of [['xHl', X.hl], ['xPad', X.pad], ['xNav', X.drawer]]) { const b = $(`[data-a=${a}]`); if (!b) continue; b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); }
     $('[data-a=xMove][data-v="-1"]').disabled = s.idx === 0; $('.xf [data-a=xMove][data-v="1"]').disabled = s.idx === l.length - 1;
     $$('#xr button').forEach((b, i) => { const t = l[i], d = t.c !== null; b.className = (i === s.idx ? 'cur ' : '') + (d ? (s.inst ? (t.c === byId.get(t.id).answer ? 'ok ' : 'no ') : 'done ') : '') + (t.f ? 'fl' : ''); });
     const cur = $('#xr .cur'), r = $('#xr'); if (cur && (cur.offsetTop < r.scrollTop || cur.offsetTop > r.scrollTop + r.clientHeight - 40)) r.scrollTop = cur.offsetTop - r.clientHeight / 2;
@@ -411,8 +381,8 @@ const X = {
     const s = X.s, l = X.items(), box = $('#xside');
     let h = '';
     if (X.drawer) {
-      const f = X.filter, list = l.map((it, i) => [it, i]).filter(([it]) => f === 'all' || (f === 'un' ? it.c === null : it.f)), n = { all: l.length, un: l.filter(i => i.c === null).length, fl: l.filter(i => i.f).length };
-      h += `<div class="xd" role="region" aria-label="Navigator"><div class="row btw"><b style="font-size:1.1rem">Question Navigator</b><button class="xb" data-a="xNav" aria-label="${L('Đóng', 'Close')}">✕</button></div><p style="margin:8px 0 12px">${L(`Đã làm ${n.all - n.un}/${n.all} câu`, `${n.all - n.un} of ${n.all} answered`)}</p><div class="row wrapx" style="gap:6px;margin-bottom:14px">${[['all', 'All'], ['un', 'Unanswered'], ['fl', 'Flagged']].map(([v, t]) => `<button class="xb ${f === v ? 'on' : ''}" data-a="xFil" data-v="${v}">${t} (${n[v]})</button>`).join('')}</div>
+      const f = X.filter, list = l.map((it, i) => [it, i]).filter(([it]) => f === 'all' || (f === 'un' ? it.c === null : f === 'at' ? it.c !== null : it.f)), n = { all: l.length, un: l.filter(i => i.c === null).length, at: l.filter(i => i.c !== null).length, fl: l.filter(i => i.f).length };
+      h += `<div class="xd" role="region" aria-label="Navigator"><div class="row btw"><b style="font-size:1.1rem">Review</b><button class="xb" data-a="xNav" aria-label="${L('Đóng', 'Close')}">✕</button></div><p style="margin:8px 0 12px">${L(`Đã làm ${n.all - n.un}/${n.all} câu`, `${n.all - n.un} of ${n.all} answered`)}</p><div class="row wrapx" style="gap:6px;margin-bottom:14px">${[['all', 'All'], ['un', 'Unattempted'], ['at', 'Attempted'], ['fl', 'Flagged']].map(([v, t]) => `<button class="xb ${f === v ? 'on' : ''}" data-a="xFil" data-v="${v}">${t} (${n[v]})</button>`).join('')}</div>
         <div class="qg">${list.map(([it, i]) => `<button class="${it.c !== null ? 'done' : ''} ${it.f ? 'fl' : ''} ${i === s.idx ? 'cur' : ''}" data-a="xGo" data-v="${i}" aria-label="${L('Câu', 'Question')} ${i + 1}, ${it.c !== null ? L('đã làm', 'answered') : L('chưa làm', 'unanswered')}${it.f ? L(', cắm cờ', ', flagged') : ''}">${i + 1}</button>`).join('') || `<p style="grid-column:1/-1">${L('Không có câu nào.', 'None.')}</p>`}</div>
         <p style="font-size:.86rem;margin-top:16px;color:#44505F">${L('Ô xanh đậm: đã làm. Ô trắng: chưa làm. Góc vàng: đang cắm cờ.', 'Dark: answered. White: unanswered. Yellow corner: flagged.')}</p></div>`;
     }
@@ -445,10 +415,11 @@ const X = {
   },
   clock() {
     const c = $('#clk'), s = X.s; if (!c || !s) return;
-    const low = s.phase === 'run' && !s.unl && s.left < 900;
-    $('b', c).textContent = s.hide && !low ? '' : hms(s.left);
-    c.classList.toggle('low', low); $('button', c).textContent = s.hide ? L('Hiện giờ', 'Show time') : L('Ẩn giờ', 'Hide time');
-    $('button', c).style.display = low ? 'none' : '';
+    const low = s.phase === 'run' && !s.unl && s.left < Math.min(900, s.ses[s.si].min * 12);
+    const more = s.tot && s.phase === 'run' ? s.ses.slice(s.si + 1).reduce((n, x) => n + x.min * 60, 0) : 0; $('#xtl').textContent = s.phase === 'break' ? 'Break Time Remaining' : s.unl ? 'Time Spent' : s.tot ? 'Exam Time Remaining' : 'Section Time Remaining';
+    $('b', c).textContent = s.hide && !low ? '–:–' : hms(s.left + more);
+    c.classList.toggle('low', low); const h = $('[data-a=xHide]', c); h.textContent = s.hide ? L('Hiện giờ', 'Show time') : L('Ẩn giờ', 'Hide time');
+    h.style.display = low ? 'none' : '';
   },
   begin(si) { const s = X.s; s.phase = 'run'; s.si = si; s.idx = 0; s.left = s.unl ? 0 : s.ses[si].min * 60; X.last = Date.now(); X.drawer = false; X.filter = 'all'; X.save(); closeModal(); X.shell(); },
   endSession(auto) {
@@ -460,7 +431,7 @@ const X = {
     toast(auto ? L('Hết giờ. Bài thi đã được nộp tự động.', 'Time is up. Your exam was submitted.') : L('Đã nộp bài.', 'Exam submitted.'));
   },
   tick(dt) {
-    const s = X.s; if (!s || !X.run || parts()[0] !== 'exam') return;
+    const s = X.s; if (!s || !X.run || s.phase === 'intro' || X.co >= 0 || parts()[0] !== 'exam') return;
     if (s.unl && s.phase === 'run') { s.left += dt; X.items()[s.idx].sec += dt; return X.clock(); }
     const d = Math.min(dt, Math.max(0, s.left)); s.left -= dt;
     if (s.phase === 'run') X.items()[s.idx].sec += d;
@@ -469,9 +440,16 @@ const X = {
   },
   locked: () => X.s.inst && X.items()[X.s.idx].c !== null,
   toggle(i) { if (X.locked()) return; const it = X.items()[X.s.idx]; if (it.x.includes(i)) it.x = it.x.filter(v => v !== i); else { it.x.push(i); if (it.c === i) it.c = null; } X.save(); X.opts(); },
-  answer(i) { if (X.locked()) return; const it = X.items()[X.s.idx]; if (i >= byId.get(it.id).options.length) return; it.c = i; it.x = it.x.filter(v => v !== i); X.save(); if (X.s.inst) { X.q(); if (X.drawer) X.side(); } else X.opts(); },
-  opts() { const it = X.items()[X.s.idx]; $$('.xo').forEach((b, i) => { b.classList.toggle('sel', it.c === i); b.classList.toggle('cut', it.x.includes(i)); b.setAttribute('aria-pressed', it.c === i); }); X.state(); if (X.drawer) X.side(); },
+  answer(i) { if (X.locked()) return; const it = X.items()[X.s.idx]; if (i >= byId.get(it.id).options.length) return; it.c = it.c === i && !X.s.inst ? null : i; it.x = it.x.filter(v => v !== i); X.save(); if (X.s.inst) { X.q(); if (X.drawer) X.side(); } else X.opts(); },
+  opts() { const it = X.items()[X.s.idx]; $$('.xo').forEach((b, i) => { b.classList.toggle('sel', it.c === i); b.classList.toggle('cut', it.x.includes(i)); $('.xa', b).setAttribute('aria-pressed', it.c === i); }); X.state(); if (X.drawer) X.side(); },
   move(i) { const n = X.items().length; X.s.idx = Math.max(0, Math.min(n - 1, i)); X.save(); X.q(); if (X.drawer) X.side(); $('#xm').scrollTop = 0; },
+  coach(n) { // hướng dẫn từng bước, đồng hồ tạm dừng
+    $('#coach')?.remove(); const l = COACH().filter(c => { const e = $(c[0]); return e && e.getBoundingClientRect().width; }), c = l[n];
+    if (!c || X.s?.phase !== 'run') { X.co = -1; X.last = Date.now(); LS.set('pm2_coach', 1); return; }
+    X.co = n; const r = $(c[0]).getBoundingClientRect(), w = Math.min(320, innerWidth - 24), d = document.createElement('div'), up = r.bottom + 210 > innerHeight && r.top > 230, tall = r.height > innerHeight * .5;
+    d.id = 'coach'; d.innerHTML = `<div class="hole" style="left:${r.left - 4}px;top:${r.top - 4}px;width:${r.width + 8}px;height:${r.height + 8}px"></div><div class="cbox" role="dialog" aria-live="polite" style="width:${w}px;left:${Math.max(12, Math.min(innerWidth - w - 12, tall ? r.right + 16 : r.left))}px;${tall ? `top:${r.top + 60}px` : up ? `bottom:${innerHeight - r.top + 14}px` : `top:${r.bottom + 14}px`}"><b>${c[1]}</b><p>${c[2]}</p><div class="row btw"><span class="num">${n + 1}/${l.length}</span><span class="row" style="gap:12px"><button data-a="coEnd" style="text-decoration:underline">${L('Bỏ qua', 'Skip')}</button><button class="xb go" data-a="coNext">${n === l.length - 1 ? L('Bắt đầu', 'Start') : L('Tiếp', 'Next')} →</button></span></div></div>`;
+    $('.x').append(d); $('[data-a=coNext]', d).focus();
+  },
   flag() { const it = X.items()[X.s.idx]; it.f = !it.f; X.save(); X.state(); if (X.drawer) X.side(); }
 };
 let lastTick = Date.now(), sinceSave = 0;
@@ -488,47 +466,24 @@ setInterval(() => {
 addEventListener('pagehide', () => { X.save(); if (P) LS.set(KEY.prac, P); });
 
 /* ================= 12. KẾT QUẢ & PHÂN TÍCH ================= */
-function topicChart(stats, level) {
-  const o = topics(level).map(t => stats.find(s => s.id === t.id)).filter(Boolean);
-  return `<div role="list">${o.map(s => { const [c, n] = band(s.score); return `<div class="tb" role="listitem"><span>${topicOf(level, s.id).name}</span><span class="trk" title="${s.ok}/${s.n}"><b class="c-${c}" style="width:${s.score}%"></b><i style="left:${CONFIG.mps}%"></i></span><b class="num r">${s.score}%</b><span class="tag ${c}">${n}</span></div>`; }).join('')}</div><p class="mut sm mt1">${L(`Vạch đứng là mốc MPS ước tính ${CONFIG.mps}%. Đây không phải con số chính thức.`, `The vertical line marks an estimated ${CONFIG.mps}% MPS, not an official figure.`)}</p>`;
-}
 function timeChart(stats, level) {
   const max = Math.max(CONFIG.targetSec * 1.4, ...stats.map(s => s.avg));
   return `${stats.slice().sort((a, b) => b.avg - a.avg).map(s => { const slow = s.avg > CONFIG.targetSec; return `<div class="tb"><span>${topicOf(level, s.id).name}</span><span class="trk"><b class="${slow ? 'c-warn' : 'c-blue'}" style="width:${s.avg / max * 100}%"></b><i style="left:${CONFIG.targetSec / max * 100}%"></i></span><b class="num r">${Math.round(s.avg)}s</b><span class="tag ${slow ? 'warn' : ''}">${slow ? L('Chậm', 'Slow') : L('Đúng nhịp', 'On pace')}</span></div>`; }).join('')}<p class="mut sm mt1">${L(`Vạch đứng là mục tiêu ${CONFIG.targetSec} giây mỗi câu.`, `The vertical line is the ${CONFIG.targetSec}-second target.`)}</p>`;
 }
 function drillSet(level, topic, n) { return shuffle(bank.filter(q => q.level === level && q.topic === topic && canUse(q))).slice(0, n); }
-function nextAction(stats, level) {
-  const w = weakest(stats); if (!w) return '';
-  const n = drillSet(level, w.id, 15).length, name = topicOf(level, w.id).name;
-  return `<div class="card" style="border-color:var(--blue)"><div class="row wrapx btw"><div class="grow" style="min-width:230px"><h2>${L('Nên làm tiếp', 'Next step')}</h2><p class="mut mt1">${name}: ${L(`đúng ${w.ok}/${w.n} câu, thấp nhất trong các Topic đã làm.`, `${w.ok} of ${w.n} correct, your lowest Topic so far.`)}</p></div><button class="btn pri" data-a="drill" data-v="${level}/${w.id}">${L(`Luyện ngay ${n} câu ${name}`, `Drill ${n} ${name} questions`)}</button></div></div>`;
-}
 const historyTable = list => `<div class="card scroll mt2"><table style="min-width:640px"><thead><tr><th>${L('Ngày', 'Date')}</th><th>${L('Bài', 'Attempt')}</th><th>${L('Chế độ', 'Mode')}</th><th class="r">${L('Điểm', 'Score')}</th><th class="r">${L('Thời gian', 'Time')}</th><th></th></tr></thead><tbody>${list.map(a => `<tr><td class="num">${when(a.finishedAt)}</td><td>${esc(a.title)}</td><td>${a.mode === 'mock' ? 'Mock' : 'Practice'}</td><td class="r num"><b>${a.score}%</b> (${a.correct}/${a.total})</td><td class="r num">${hms(a.seconds)}</td><td class="r"><button class="btn s" data-a="go" data-v="review/${a.id}">Review</button></td></tr>`).join('')}</tbody></table></div>`;
-function dashboard() {
-  if (!me) return `<h1>${L('Kết quả', 'Results')}</h1><div class="card mt3" style="max-width:640px"><p>${L('Đăng nhập để lưu điểm và xem phân tích theo từng Topic.', 'Sign in to save scores and see Topic analysis.')}</p><button class="btn pri mt2" data-a="login">${L('Đăng nhập', 'Sign in')}</button></div>`;
-  const lv = ui.level, list = myAttempts(lv), items = list.flatMap(a => a.items), stats = byTopic(items), ok = items.filter(i => i.ok).length, sec = items.reduce((s, i) => s + i.sec, 0), mocksL = list.filter(a => a.mode === 'mock');
-  const head = `<div class="row wrapx btw"><div><h1>${L('Kết quả học tập', 'Your results')}</h1><p class="mut mt1">${esc(me.name)}, ${planName(me)}${planActive(me) ? L(` đến ${day(me.planUntil)}`, ` until ${day(me.planUntil)}`) : ''}</p></div>${levelTabs()}</div>`;
-  if (!list.length) return `${head}<div class="card mt3" style="text-align:center;padding:48px 20px"><h2>${L('Chưa có bài làm nào', 'No attempts yet')}</h2><p class="mut mt1">${L('Làm một Mini-Mock hoặc vài câu Practice, biểu đồ theo Topic sẽ hiện ở đây.', 'Take a Mini-Mock or a short practice and your Topic chart will appear here.')}</p><div class="row wrapx mt2" style="justify-content:center"><button class="btn pri" data-a="go" data-v="practice">${L('Luyện tập', 'Practice')}</button><button class="btn" data-a="go" data-v="mocks">${L('Thi thử', 'Mock exams')}</button></div></div>`;
-  const los = {}; for (const i of items) { const t = los[i.los] ||= { n: 0, ok: 0 }; t.n++; t.ok += i.ok; }
-  const weak = Object.entries(los).map(([k, v]) => [k, v, pct(v.ok, v.n)]).sort((a, b) => a[2] - b[2] || b[1].n - a[1].n).slice(0, 6);
-  return `${head}<dl class="grid g4 kpi mt3">${[[L('Tỷ lệ đúng', 'Accuracy'), pct(ok, items.length) + '%'], [L('Số câu', 'Questions'), items.length], [L('Thời gian mỗi câu', 'Time per question'), Math.round(sec / items.length) + 's'], [L('Mock gần nhất', 'Latest mock'), mocksL[0] ? mocksL[0].score + '%' : '–']].map(([a, b]) => `<div class="card"><dt>${a}</dt><dd class="num">${b}</dd></div>`).join('')}</dl>
-  <div class="mt2">${nextAction(stats, lv)}</div>
-  <div class="card mt2"><h2 style="margin-bottom:14px">Topic Breakdown</h2>${topicChart(stats, lv)}</div>
-  <div class="grid g2 mt2" style="align-items:start"><div class="card"><h2 style="margin-bottom:14px">${L('Tốc độ làm bài', 'Time management')}</h2>${timeChart(stats, lv)}</div>
-  <div class="card"><h2 style="margin-bottom:10px">${L('Phân tích theo LOS', 'LOS analysis')}</h2>${isPro(lv) ? weak.map(([k, v, s]) => `<div class="row btw" style="padding:9px 0;border-top:1px solid var(--line)"><span>${esc(k)}</span><span class="tag ${band(s)[0]}">${s}% (${v.ok}/${v.n})</span></div>`).join('') : lockBox(lv, L('Gói Pro chỉ ra từng LOS bạn đang yếu.', 'Pro pinpoints the LOS you struggle with.'))}</div></div>
-  <h2 class="mt4">${L('Lịch sử làm bài', 'Attempt history')}</h2>${historyTable(list)}`;
-}
 function review(id) {
   const a = db.attempts.find(x => x.id === id && x.userId === ownerId());
   if (!a) return `<h1>${L('Không tìm thấy bài làm', 'Attempt not found')}</h1><button class="btn mt2" data-a="go" data-v="dashboard">${L('Về Kết quả', 'Back to results')}</button>`;
-  const stats = byTopic(a.items), sets = { all: [L('Tất cả', 'All'), () => true], bad: [L('Sai', 'Incorrect'), i => !i.ok && i.c !== null], un: [L('Bỏ trống', 'Unanswered'), i => i.c === null], fl: [L('Cắm cờ', 'Flagged'), i => i.f] };
-  const idx = a.items.map((i, n) => n).filter(n => sets[ui.rf][1](a.items[n])), cur = idx.includes(ui.ri) ? ui.ri : idx[0], it = a.items[cur], q = it && byId.get(it.id), gap = a.score - CONFIG.mps;
+  const stats = byTopic(a.items), sets = { all: [L('Tất cả', 'All'), () => true], bad: [L('Sai', 'Incorrect'), i => !i.ok && i.c !== null], ok: [L('Đúng', 'Correct'), i => i.ok], un: [L('Bỏ trống', 'Unanswered'), i => i.c === null], fl: [L('Cắm cờ', 'Flagged'), i => i.f] };
+  const idx = a.items.map((i, n) => n).filter(n => sets[ui.rf][1](a.items[n]) && (ui.rt === 'all' || !stats.some(s => s.id === ui.rt) || a.items[n].topic === ui.rt)), cur = idx.includes(ui.ri) ? ui.ri : idx[0], it = a.items[cur], q = it && byId.get(it.id), gap = a.score - CONFIG.mps;
   return `<h1>${esc(a.title)}</h1><p class="mut mt1">${CONFIG.levels[a.level].name}, ${when(a.finishedAt)}</p>
   <div class="card mt3 row wrapx" style="gap:22px 52px"><div><p class="mut sm">${L('Điểm', 'Score')}</p><p class="num b" style="font-size:3.2rem;line-height:1.1;letter-spacing:-.04em">${a.score}%</p></div><div class="grow" style="min-width:240px"><p class="b">${gap >= 0 ? L(`Cao hơn mốc MPS ước tính ${gap} điểm phần trăm`, `${gap} points above the estimated MPS`) : L(`Còn thiếu ${-gap} điểm phần trăm so với mốc MPS ước tính`, `${-gap} points below the estimated MPS`)}</p><p class="mut mt1">${L(`Đúng ${a.correct}/${a.total} câu, làm trong ${dur(a.seconds)}, trung bình ${Math.round(a.seconds / a.total)} giây mỗi câu.`, `${a.correct} of ${a.total} correct in ${dur(a.seconds)}, averaging ${Math.round(a.seconds / a.total)}s each.`)}</p></div></div>
-  ${me ? `<div class="mt2">${nextAction(stats, a.level)}</div>` : `<div class="note mt2 row wrapx btw"><span>${L('Tạo tài khoản miễn phí để giữ kết quả này và mở thêm câu hỏi.', 'Create a free account to keep this result and unlock more questions.')}</span><button class="btn pri s" data-a="auth" data-v="register">${L('Đăng ký', 'Register')}</button></div>`}
-  <div class="grid g2 mt2" style="align-items:start"><div class="card"><h2 style="margin-bottom:14px">Topic Breakdown</h2>${topicChart(stats, a.level)}</div><div class="card"><h2 style="margin-bottom:14px">${L('Tốc độ làm bài', 'Time management')}</h2>${timeChart(stats, a.level)}</div></div>
-  <h2 class="mt4" id="rq">${L('Xem lại từng câu', 'Question review')}</h2><div class="row wrapx mt2" style="gap:6px">${Object.entries(sets).map(([k, [n, f]]) => `<button class="btn s ${ui.rf === k ? 'on' : ''}" data-a="rf" data-v="${k}" aria-pressed="${ui.rf === k}">${n} (${a.items.filter(f).length})</button>`).join('')}</div>
+  <div class="mt2">${weakBox(a.items, a.level, 3)}</div>${me ? '' : `<div class="note mt2 row wrapx btw"><span>${L('Tạo tài khoản miễn phí để giữ kết quả này và mở thêm câu hỏi.', 'Create a free account to keep this result and unlock more questions.')}</span><button class="btn pri s" data-a="auth" data-v="register">${L('Đăng ký', 'Register')}</button></div>`}
+  <div class="grid g2 mt2" style="align-items:start"><div class="card"><h2 style="margin-bottom:14px">${L('Điểm theo môn', 'Score by Topic')}</h2>${topicChart(stats, a.level)}</div><div class="card"><h2 style="margin-bottom:14px">${L('Tốc độ làm bài', 'Time management')}</h2>${timeChart(stats, a.level)}</div></div>
+  <h2 class="mt4" id="rq">${L('Xem lại từng câu', 'Question review')}</h2><div class="row wrapx mt2" style="gap:6px">${Object.entries(sets).map(([k, [n, f]]) => `<button class="btn s ${ui.rf === k ? 'on' : ''}" data-a="rf" data-v="${k}" aria-pressed="${ui.rf === k}">${n} (${a.items.filter(f).length})</button>`).join('')}<select class="fld" style="width:auto;min-height:38px;padding:5px 10px" data-c="rt" aria-label="${L('Lọc theo môn', 'Filter by Topic')}">${opt([['all', L('Mọi môn', 'All Topics')], ...stats.map(s => [s.id, ` (${s.n})`])], ui.rt)}</select></div>
   <div class="card mt2"><div class="qg" style="max-height:200px;overflow:auto;padding:5px">${idx.map(n => `<button class="${a.items[n].ok ? 'ok' : a.items[n].c === null ? '' : 'no'} ${a.items[n].f ? 'fl' : ''} ${n === cur ? 'cur' : ''}" data-a="ri" data-v="${n}" aria-label="${L('Câu', 'Question')} ${n + 1}, ${a.items[n].ok ? L('đúng', 'correct') : a.items[n].c === null ? L('bỏ trống', 'unanswered') : L('sai', 'incorrect')}">${n + 1}</button>`).join('') || `<p style="grid-column:1/-1" class="mut">${L('Không có câu nào trong nhóm này.', 'No questions in this group.')}</p>`}</div></div>
-  ${q ? `<div class="card mt2"><div class="row wrapx btw" style="margin-bottom:12px"><div><b>${L('Câu', 'Question')} ${cur + 1}</b> <span class="mut sm">${it.c === null ? L('bỏ trống', 'unanswered') : L('làm trong', 'took')} ${it.c === null ? '' : dur(it.sec)}</span>${qMeta(q)}</div>${bmBtn(q.id)}</div>${vig(q)}<p class="stem">${tex(q.stem)}</p>${srcBtn(q)}${optsHTML(q, it.c, true)}${explain(q, it.c)}
+  ${q ? `<div class="card mt2"><div class="row wrapx btw" style="margin-bottom:12px"><div><b>${L('Câu', 'Question')} ${cur + 1}</b> <span class="mut sm">${it.c === null ? L('bỏ trống', 'unanswered') : L('làm trong', 'took')} ${it.c === null ? '' : dur(it.sec)}</span>${qMeta(q)}</div>${bmBtn(q.id)}</div>${vig(q)}<p class="stem">${tex(q.stem)}</p>${srcBtn(q)}${optsHTML(q, it.c, true)}${explain(q, it.c)}${topicEdit(q)}
     <div class="row btw mt2"><button class="btn s" data-a="ri" data-v="${idx[idx.indexOf(cur) - 1]}" ${idx.indexOf(cur) > 0 ? '' : 'disabled'}>← ${L('Trước', 'Previous')}</button><button class="btn s" data-a="ri" data-v="${idx[idx.indexOf(cur) + 1]}" ${idx.indexOf(cur) < idx.length - 1 ? '' : 'disabled'}>${L('Tiếp', 'Next')} →</button></div></div>` : ''}`;
 }
 
@@ -563,7 +518,7 @@ function clean(r) { // kiểm tra và chuẩn hóa một câu hỏi từ biểu 
   if (!r || typeof r !== 'object') return { e: L('không phải câu hỏi hợp lệ', 'not a valid question') };
   const s = v => String(v ?? '').trim(), find = (list, v) => list.find(([a, b]) => a === s(v).toLowerCase() || b.toLowerCase() === s(v).toLowerCase())?.[0];
   const level = find(Object.entries(CONFIG.levels).map(([k, l]) => [k, l.name]), r.level); if (!level) return { e: `level "${s(r.level)}" ${L('không hợp lệ', 'is invalid')}` };
-  const topic = find(topics(level).map(t => [t.id, t.name]), r.topic); if (!topic) return { e: `topic "${s(r.topic)}" ${L('không thuộc', 'is not in')} ${level}` };
+  const topic = find(topics(level).flatMap(t => [[t.id, t.name], ...(t.old ? [[t.id, t.old[0]]] : [])]), r.topic); if (!topic) return { e: `topic "${s(r.topic)}" ${L('không thuộc', 'is not in')} ${level}` };
   const difficulty = s(r.difficulty) ? find([['easy', 'easy'], ['medium', 'medium'], ['hard', 'hard']], r.difficulty) : 'medium'; if (!difficulty) return { e: `difficulty "${s(r.difficulty)}" ${L('không hợp lệ', 'is invalid')}` };
   const stem = s(r.stem || r.question); if (!stem) return { e: L('thiếu nội dung câu hỏi', 'missing question text') };
   const options = (Array.isArray(r.options) ? r.options : []).map(o => (o && typeof o === 'object' ? { text: s(o.text), ...(o.why && (s(o.why.vi) || s(o.why.en)) ? { why: { vi: s(o.why.vi), en: s(o.why.en) } } : {}) } : { text: s(o) }));
@@ -646,13 +601,13 @@ const A = {
       if (X.saved()) return ask(L('Bỏ bài đang dở?', 'Discard unfinished exam?'), L('Bạn đang có một bài thi chưa nộp. Bắt đầu đề mới sẽ xóa bài đó.', 'You have an unsubmitted exam. Starting a new one deletes it.'), L('Xóa và bắt đầu đề mới', 'Delete and start new'), () => startDlg(k), true); startDlg(k); });
   },
   tour(v) { ui.tour = +v; render(); }, msrc(v) { ui.msrc = v; render(); }, newsOff() { ui.newsOff = true; render(); }, stInst(v) { ui.st.inst = !!+v; startDlg(); }, stMin(v) { ui.st.min = +v; startDlg(); },
-  xFz(v) { X.s.fz = Math.max(-1, Math.min(4, (X.s.fz || 0) + +v)); X.save(); X.q(); }, xHelp: () => examHelp(), xSrc() { showPage(X.s.src, byId.get(X.items()[X.s.idx].id).page); },
-  xNext: () => X.begin(1), xAns(v) { X.cut ? X.toggle(+v) : X.answer(+v); }, xMove: v => X.move(X.s.idx + +v), xGo: v => X.move(+v), xFlag: () => X.flag(),
-  xCut() { X.cut = !X.cut; X.state(); }, xHl() { if (X.addHl()) return; X.hl = !X.hl; X.state(); }, xUn(v) { const it = X.items()[X.s.idx]; it.h.splice(+v, 1); X.save(); X.q(); },
+  xFz(v) { X.s.fz = Math.max(-1, Math.min(4, (X.s.fz || 0) + +v)); X.save(); X.q(); }, xHelp() { X.drawer = X.pad = false; X.side(); X.state(); X.coach(0); }, xSrc() { showPage(X.s.src, byId.get(X.items()[X.s.idx].id).page); },
+  xNext: () => X.begin(1), xAns: v => X.answer(+v), xK: v => X.toggle(+v), xTot() { X.s.tot = !X.s.tot; X.save(); X.clock(); }, xIntro() { const s = X.s; if (s.st === 0) { s.st = 1; X.save(); return X.shell(); } s.phase = 'run'; X.last = Date.now(); X.co = LS.get('pm2_coach') ? -1 : 0; X.save(); X.shell(); }, coNext: () => X.coach(X.co + 1), coEnd() { X.coach(1e3); }, xMove: v => X.move(X.s.idx + +v), xGo: v => X.move(+v), xFlag: () => X.flag(),
+  xHl() { if (X.addHl()) return; X.hl = !X.hl; X.state(); }, xUn(v) { const it = X.items()[X.s.idx]; it.h.splice(+v, 1); X.save(); X.q(); },
   xPad() { X.pad = !X.pad; X.side(); X.state(); }, xNav() { X.drawer = !X.drawer; X.side(); X.state(); }, xFil(v) { X.filter = v; X.side(); }, xHide() { X.s.hide = !X.s.hide; X.clock(); X.save(); },
   xEnd() { const s = X.s, n = X.items().filter(i => i.c === null).length, f = X.items().filter(i => i.f).length, two = s.si < s.ses.length - 1; onYes = () => X.endSession(false);
-    modal(`${mhead(two ? L('Kết thúc phiên 1?', 'End Session 1?') : L('Nộp bài thi?', 'Submit exam?'))}<p>${L(`Chưa làm: ${n} câu. Đang cắm cờ: ${f} câu.`, `Unanswered: ${n}. Flagged: ${f}.`)}</p><p class="mut mt1">${two ? L('Bạn sẽ không quay lại được phiên 1.', 'You cannot return to Session 1.') : L('Sau khi nộp, bạn không sửa được đáp án.', 'Answers cannot be changed after submission.')}</p><div class="row wrapx mt3" style="justify-content:flex-end"><button class="btn" data-a="xLeave">${L('Lưu và thoát', 'Save and exit')}</button><button class="btn" data-a="close">${L('Làm tiếp', 'Keep working')}</button><button class="btn pri" data-a="yes">${two ? L('Kết thúc', 'End session') : L('Nộp bài', 'Submit')}</button></div>`, 480); },
-  xLeave() { X.save(); X.s = null; X.run = false; closeModal(); go('mocks'); },
+    modal(`${mhead(two ? L('Kết thúc phiên 1?', 'End Session 1?') : L('Nộp bài thi?', 'Submit exam?'))}<p>${L(`Chưa làm: ${n} câu. Đang cắm cờ: ${f} câu.`, `Unanswered: ${n}. Flagged: ${f}.`)}</p><p class="mut mt1">${two ? L('Bạn sẽ không quay lại được phiên 1.', 'You cannot return to Session 1.') : L('Sau khi nộp, bạn không sửa được đáp án.', 'Answers cannot be changed after submission.')}</p><label class="row mt2" style="align-items:flex-start"><input type="checkbox" data-c="xYes" style="width:20px;height:20px;flex:none;margin-top:3px"><span>${two ? L('Có, tôi muốn kết thúc phiên này.', 'Yes, I would like to finish this section.') : L('Có, tôi muốn nộp bài.', 'Yes, I would like to finish this test.')}</span></label><div class="row wrapx mt3" style="justify-content:flex-end"><button class="btn" data-a="xLeave">${L('Lưu và thoát', 'Save and exit')}</button><button class="btn" data-a="close">${L('Làm tiếp', 'Keep working')}</button><button class="btn pri" data-a="yes" id="xy" disabled>${two ? L('Kết thúc', 'End session') : L('Nộp bài', 'Submit')}</button></div>`, 480); },
+  xLeave() { X.s?.phase === 'intro' ? LS.del(X.key()) : X.save(); X.s = null; X.run = false; closeModal(); go(me ? 'mocks' : ''); },
   xDrop() { const d = () => { LS.del(X.key()); X.s = null; X.run = false; go('mocks'); }; ask(L('Bỏ bài thi này?', 'Discard this exam?'), L('Mọi đáp án của bài đang dở sẽ bị xóa.', 'All answers in the unfinished exam will be deleted.'), L('Bỏ bài', 'Discard'), d, true); },
   qEdit: v => qForm(v), more() { ui.an += 40; $('#aql').innerHTML = aqList(); icons(); }, imp() { if (isAdmin()) importForm(); },
   qDel(v) { if (!isAdmin()) return; ask(L('Xóa câu hỏi?', 'Delete question?'), esc(byId.get(v)?.stem.slice(0, 140)), L('Xóa', 'Delete'), () => { if (!isAdmin()) return; db.deleted.push(v); save(); buildBank(); render(); toast(L('Đã xóa.', 'Deleted.')); }, true); },
@@ -676,8 +631,9 @@ const S = {
   grant(d, f) { if (!isAdmin()) return; const u = db.users.find(x => x.id === f.dataset.v); setPlan(u, d.plan, +d.m); save(); render(); toast(L(`${u.name} có ${CONFIG.plans[u.plan].name} đến ${day(u.planUntil)}.`, `${u.name} has ${CONFIG.plans[u.plan].name} until ${day(u.planUntil)}.`)); }
 };
 const C = {
+  xYes(e) { $('#xy').disabled = !e.checked; },
   pf(e) { ui.pf[e.dataset.v] = e.dataset.v === 'n' ? +e.value : e.value; const id = e.id; render(); $('#' + id)?.focus(); }, payPlan(e) { ui.pay.plan = e.value; drawPay(); }, al(e) { ui.al = e.value; ui.an = 40; $('#aql').innerHTML = aqList(); icons(); },
-  qLevel(e) { e.form.elements.topic.innerHTML = opt(topics(e.value).map(t => [t.id, t.name])); }, impFile(e) { e.files[0]?.text().then(t => { $('#i-t').value = t; }); }
+  rt(e) { ui.rt = e.value; ui.ri = 0; render(); }, qLevel(e) { e.form.elements.topic.innerHTML = opt(topics(e.value).map(t => [t.id, t.name])); }, impFile(e) { e.files[0]?.text().then(t => { $('#i-t').value = t; }); }
 };
 const I = { stMin(e) { ui.st.min = +e.value || 1; }, aq(e) { ui.aq = e.value; ui.an = 40; $('#aql').innerHTML = aqList(); icons(); }, xNote(e) { X.s.note = e.value; X.save(); }, prev(e) { const f = e.form.elements; $('#prev').innerHTML = tex(f.stem.value) + (f.formula.value ? math(f.formula.value, true) : ''); } };
 addEventListener('click', e => { const t = e.target.closest?.('[data-a]'); if (t && !t.disabled) A[t.dataset.a]?.(t.dataset.v, t); });
@@ -694,7 +650,7 @@ addEventListener('pointerdown', e => { // kéo giấy nháp
   addEventListener('pointermove', mv); addEventListener('pointerup', () => removeEventListener('pointermove', mv), { once: true });
 });
 addEventListener('keydown', e => {
-  if (!X.s || !X.run || X.s.phase !== 'run' || $('#dlg').open || e.ctrlKey || e.metaKey || e.altKey || /TEXTAREA|INPUT/.test(e.target.tagName)) return;
+  if (!X.s || !X.run || X.s.phase !== 'run' || $('#dlg').open || X.co >= 0 || e.ctrlKey || e.metaKey || e.altKey || /TEXTAREA|INPUT/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase();
   if (/^[a-f]$/.test(k) && !(k === 'f' && byId.get(X.items()[X.s.idx].id).options.length < 6)) X.answer(k.charCodeAt(0) - 97); else if (k === 'arrowright') X.move(X.s.idx + 1); else if (k === 'arrowleft') X.move(X.s.idx - 1); else if (k === 'f') X.flag(); else return;
   e.preventDefault();
@@ -706,13 +662,20 @@ addEventListener('hashchange', () => { if (parts()[0] !== 'exam' && X.s) { X.sav
 async function boot() {
   try {
     const r = await fetch('questions.json'); if (!r.ok) throw Error('HTTP ' + r.status);
-    DATA = await r.json(); for (const k in DATA.topics) DATA.topics[k].push({ id: 'other', name: 'Chưa phân loại', weight: [0, 0], notes: { vi: [], en: [] }, formulas: [] }); await initDB(); render();
+    DATA = await r.json(); for (const k in DATA.topics) DATA.topics[k].push({ id: 'other', name: 'Chưa phân loại', weight: [0, 0], notes: { vi: [], en: [] }, formulas: [] }); patchTopics(); await initDB(); render();
   } catch (e) {
     console.error(e);
     $('#app').innerHTML = '<p style="padding:60px 20px;text-align:center">Không tải được dữ liệu câu hỏi. Hãy kiểm tra mạng rồi tải lại trang. Nếu bạn mở file trực tiếp từ máy, hãy dùng địa chỉ web thay vì mở file.</p>';
   }
 }
 
-function examHelp() {
-  modal(`${mhead(L('Dùng phòng thi', 'Using the exam room'))}<ul class="guide">${[L('Bấm vào phương án để chọn. Bấm chuột phải để gạch bỏ, hoặc bật Strikethrough.', 'Click an option to select it. Right-click to strike it out, or turn on Strikethrough.'), L('Chọn chữ trong đề rồi bấm Highlight để tô vàng. Bấm vào phần đã tô để xóa.', 'Select text and press Highlight. Click a highlight to remove it.'), L('Cột số bên trái cho biết câu đã làm và câu cắm cờ. Navigator lọc được câu chưa làm.', 'The left rail shows answered and flagged questions. Navigator can filter unanswered ones.'), L('A− và A+ đổi cỡ chữ. Scratchpad là giấy nháp, kéo đi được.', 'A− and A+ change text size. Scratchpad can be dragged.'), L('Phím tắt: A, B, C, D để chọn, mũi tên để chuyển câu, F để cắm cờ.', 'Shortcuts: A, B, C, D to answer, arrows to move, F to flag.')].map(x => `<li>${x}</li>`).join('')}</ul><p class="mut sm mt1">${L('Đồng hồ vẫn chạy khi hộp này mở.', 'The clock keeps running while this is open.')}</p>`, 540);
-}
+const COACH = () => [
+  ['.ct', L('Đồng hồ', 'Clock'), L('Thời gian còn lại của phiên. Đề hai phiên thì bấm vào đây để xem tổng thời gian. Đồng hồ đang tạm dừng trong lúc hướng dẫn.', 'Time left in this section. In a two-session exam, click to see total time. The clock is paused during this tour.')],
+  ['#xr', L('Cột số câu', 'Question numbers'), L('Bấm số để nhảy đến câu đó. Màu đậm là đã làm, góc vàng là đang cắm cờ.', 'Click a number to jump. Shaded means answered, a yellow corner means flagged.')],
+  ['#xq .xo', L('Chọn đáp án', 'Choose an answer'), L('Bấm vào ô để chọn, bấm lần nữa để bỏ chọn. Bàn phím A, B, C cũng được.', 'Click a box to select, click again to clear. Keys A, B and C work too.')],
+  ['#xq .xk', L('Gạch bỏ', 'Strike out'), L('Loại phương án bạn thấy sai. Bấm chuột phải vào phương án cũng có tác dụng như vậy.', 'Rule out an option. Right-clicking the option does the same.')],
+  ['[data-a=xHl]', 'Highlight', L('Chọn chữ trong câu hỏi rồi bấm nút này để tô vàng. Bấm vào chỗ đã tô để xóa.', 'Select question text, then press this. Click a highlight to remove it.')],
+  ['[data-a=xFlag]', L('Cắm cờ', 'Flag'), L('Đánh dấu câu muốn xem lại. Phím F cũng được.', 'Mark a question to revisit. The F key works too.')],
+  ['[data-a=xNav]', L('Màn hình rà soát', 'Review screen'), L('Lọc câu chưa làm, đã làm hoặc đang cắm cờ trước khi nộp.', 'Filter unattempted, attempted or flagged questions before finishing.')],
+  ['.xb.end', L('Kết thúc', 'Finish'), L('Nộp bài khi đã rà soát xong. Sau khi nộp không sửa được đáp án.', 'Finish when you have reviewed everything. Answers cannot be changed afterwards.')]
+];
